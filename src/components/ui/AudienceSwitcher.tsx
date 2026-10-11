@@ -6,45 +6,48 @@ const AUDIENCES = [
     key: "everyone",
     label: "For Everyone",
     content: [
-      "I build digital systems with clarity and intention.",
-      "My work focuses on thoughtful design, solid engineering, and experiences that feel reliable and human.",
-      "I care deeply about how things work, how they scale, and how they feel to use."
+      "I'm curious about how things work, and stubborn enough to find out.",
+      "I like turning questions into ideas, and ideas into things people can actually use.",
+      "Still learning, still building, and never quite done figuring things out."
     ],
   },
   {
     key: "recruiters",
     label: "For Recruiters",
     content: [
-      "I’m a full-stack engineer who takes ownership from idea to delivery.",
-      "I communicate clearly, work well across teams, and ship production-ready systems you can rely on.",
-      "My focus is long-term value, maintainability, and consistency."
+      "I like taking ideas from a rough sketch to something real.",
+      "I build across the stack, take ownership of what I work on, and care about getting the details right.",
+      "I value clear communication, thoughtful engineering, and software that keeps working long after it's shipped."
     ],
   },
   {
     key: "designers",
     label: "For Designers",
     content: [
-      "I respect design systems and the thinking behind them.",
-      "I translate visual intent into clean, responsive, accessible interfaces without losing nuance.",
-      "Spacing, motion, and interaction details matter to me."
+      "I care about the details that make a design feel right.",
+      "I turn visual ideas into interfaces that feel natural to use, stay accessible, and work beautifully across screens.",
+      "From spacing and typography to motion and the smallest interactions, I believe the details are what bring an interface to life."
     ],
   },
   {
     key: "pms",
     label: "For PMs",
     content: [
-      "I think in outcomes, not just features.",
-      "I ask the right questions early and understand trade-offs clearly.",
-      "My goal is to reduce ambiguity and help teams move forward with confidence."
+      "Before asking what to build, I want to understand why it matters.",
+      "I ask questions early, think through trade-offs, and look beyond the feature to the problem it's meant to solve.",
+      "I value clarity over assumptions and believe the best decisions help teams move forward with purpose."
     ],
   },
+  
+  
   {
     key: "developers",
     label: "For Developers",
     content: [
-      "I value clean architecture, readable code, and predictable systems.",
-      "I enjoy building things that are easy to reason about, extend, and maintain.",
-      "Good abstractions and shared ownership matter to me."
+      "I love solving problems and building things that make a difference.",
+      "I write code for the next person who has to read it, including myself.",
+      "I value simple solutions, clear architecture, and systems that are easy to understand and build upon.",
+      "Good code isn't just code that works today. It's code that makes sense tomorrow, too." 
     ],
   },
 ];

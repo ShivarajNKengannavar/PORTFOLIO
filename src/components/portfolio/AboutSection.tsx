@@ -42,12 +42,12 @@ const AboutSection = () => {
             </div>
             <div className="h-4 w-px bg-orange-400/30"></div>
             <div className="flex items-center gap-2">
-              <span className="text-white font-bold text-lg">8.76</span>
+              <span className="text-white font-bold text-lg">8.84</span>
               <span className="text-orange-300 text-sm font-medium">CGPA</span>
             </div>
             <div className="h-4 w-px bg-orange-400/30"></div>
             <div className="flex items-center gap-2">
-              <span className="text-orange-300 text-sm">Graduating</span>
+              <span className="text-orange-300 text-sm">Graduated</span>
               <span className="text-white font-semibold text-sm">2026</span>
             </div>
           </motion.div>
@@ -76,8 +76,7 @@ const AboutSection = () => {
             transition={{ duration: 0.6, delay: 0.4 }}
             className="font-inter text-white/70 text-base md:text-lg leading-relaxed max-w-2xl text-center italic"
           >
-            "I don't chase trends or build for demos. I focus on systems that hold up under real use — 
-            code that stays readable, interfaces that stay calm, and decisions that make sense months later."
+            "I question. I build. I become."
           </motion.p>
           
         </div>

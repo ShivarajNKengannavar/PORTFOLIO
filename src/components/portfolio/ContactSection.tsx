@@ -1,8 +1,7 @@
 import { motion, useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Send, Mail, Linkedin, Github, MapPin, Loader2, Film } from "lucide-react";
 import { Link } from "react-router-dom";
-import emailjs from '@emailjs/browser';
 
 
 interface FormState {
@@ -18,7 +17,6 @@ interface SubmitStatus {
 
 const ContactSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
-  const formRef = useRef<HTMLFormElement>(null);
   const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
   
   // State management
@@ -31,34 +29,34 @@ const ContactSection = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<SubmitStatus | null>(null);
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setIsSubmitting(true);
     setSubmitStatus(null);
 
     try {
-      if (!formRef.current) {
-        throw new Error('Form reference is not available');
+      if (!formState.name.trim() || !formState.email.trim() || !formState.message.trim()) {
+        throw new Error("Please fill in all fields before sending.");
       }
 
-      const response = await emailjs.sendForm(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        formRef.current,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      const subject = encodeURIComponent(`Portfolio enquiry from ${formState.name}`);
+      const body = encodeURIComponent(
+        `Name: ${formState.name}\nEmail: ${formState.email}\n\nMessage:\n${formState.message}`
       );
 
-      console.log('Email sent successfully:', response);
+      const mailtoLink = `mailto:shivarajnkengannavar@gmail.com?subject=${subject}&body=${body}`;
+      window.location.href = mailtoLink;
+
       setSubmitStatus({
         success: true,
-        message: 'Message sent successfully! I\'ll get back to you soon.'
+        message: 'Your email app should open with a pre-filled message. If it does not, email me directly.'
       });
       setFormState({ name: "", email: "", message: "" });
     } catch (error) {
       console.error('Email send error:', error);
       setSubmitStatus({
         success: false,
-        message: 'Oops! Something went wrong. Please try again or email me directly.'
+        message: 'Please complete the form and try again, or email me directly at shivarajnkengannavar@gmail.com.'
       });
     } finally {
       setIsSubmitting(false);
@@ -168,88 +166,79 @@ const ContactSection = () => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            <form 
-              ref={formRef}
-              onSubmit={handleSubmit} 
-              className="glass-card p-4 space-y-2"
-            >
-              {/* Status Message */}
+            <form onSubmit={handleSubmit} className="glass-card p-4 space-y-3 rounded-[28px] border border-orange-500/30 bg-black/70 shadow-[0_20px_60px_rgba(255,120,0,0.12)]">
               {submitStatus && (
-                <div className={`p-4 rounded-lg ${
-                  submitStatus.success 
-                    ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' 
-                    : 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300'
+                <div className={`rounded-2xl border px-4 py-3 text-sm ${
+                  submitStatus.success
+                    ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-200'
+                    : 'border-red-500/30 bg-red-500/10 text-red-200'
                 }`}>
-                  <p className="font-medium">{submitStatus.message}</p>
+                  {submitStatus.message}
                 </div>
               )}
 
-              {/* Name Field */}
-              <motion.div animate={{ scale: focusedField === "name" ? 1.02 : 1 }}>
-                <label className="block font-montserrat text-sm text-muted-foreground mb-2">Your Name</label>
+              <motion.div animate={{ scale: focusedField === "name" ? 1.01 : 1 }}>
+                <label className="mb-2 block text-sm font-medium text-orange-100/80">Your Name</label>
                 <input
                   type="text"
-                  name="from_name"
+                  name="name"
                   value={formState.name}
                   onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                   onFocus={() => setFocusedField("name")}
                   onBlur={() => setFocusedField(null)}
-                  placeholder="John Doe"
-                  className={inputClasses("name")}
+                  placeholder="Your name"
+                  className="w-full rounded-2xl border border-white/10 bg-[#dfe8ec] px-5 py-4 text-base text-black placeholder:text-black/60 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30"
                   required
                 />
               </motion.div>
 
-              {/* Email Field */}
-              <motion.div animate={{ scale: focusedField === "email" ? 1.02 : 1 }}>
-                <label className="block font-montserrat text-sm text-muted-foreground mb-2">Your Email</label>
+              <motion.div animate={{ scale: focusedField === "email" ? 1.01 : 1 }}>
+                <label className="mb-2 block text-sm font-medium text-orange-100/80">Your Email</label>
                 <input
                   type="email"
-                  name="from_email"
+                  name="email"
                   value={formState.email}
                   onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                   onFocus={() => setFocusedField("email")}
                   onBlur={() => setFocusedField(null)}
-                  placeholder="john@example.com"
-                  className={inputClasses("email")}
+                  placeholder="you@example.com"
+                  className="w-full rounded-2xl border border-white/10 bg-[#dfe8ec] px-5 py-4 text-base text-black placeholder:text-black/60 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30"
                   required
                 />
               </motion.div>
 
-              {/* Message Field */}
-              <motion.div animate={{ scale: focusedField === "message" ? 1.02 : 1 }}>
-                <label className="block font-montserrat text-sm text-muted-foreground mb-2">Your Message</label>
+              <motion.div animate={{ scale: focusedField === "message" ? 1.01 : 1 }}>
+                <label className="mb-2 block text-sm font-medium text-orange-100/80">Your Message</label>
                 <textarea
                   name="message"
                   value={formState.message}
                   onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                   onFocus={() => setFocusedField("message")}
                   onBlur={() => setFocusedField(null)}
-                  placeholder="Tell me about your project or idea..."
+                  placeholder="Tell me about your project, idea, or collaboration."
                   rows={5}
-                  className={inputClasses("message")}
+                  className="w-full rounded-2xl border border-white/10 bg-[#dfe8ec] px-5 py-4 text-base text-black placeholder:text-black/60 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30 resize-none"
                   required
                 />
               </motion.div>
 
-              {/* Submit Button */}
               <motion.button
                 type="submit"
                 disabled={isSubmitting}
-                whileHover={{ scale: 1.02 }}
+                whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full flex items-center justify-center gap-2 px-6 py-4 rounded-2xl bg-lavender text-white font-montserrat font-medium transition-all hover:bg-lavender/90 disabled:opacity-70 disabled:cursor-not-allowed"
+                className="w-full rounded-2xl bg-gradient-to-r from-[#b8602b] via-[#ba4d1d] to-[#a1491c] px-6 py-4 text-base font-semibold text-white shadow-[0_12px_30px_rgba(186,77,29,0.45)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    Sending...
-                  </>
+                  <span className="flex items-center justify-center gap-2">
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Preparing message...
+                  </span>
                 ) : (
-                  <>
-                    <Send className="w-5 h-5" />
+                  <span className="flex items-center justify-center gap-2">
+                    <Send className="h-5 w-5" />
                     Send Message
-                  </>
+                  </span>
                 )}
               </motion.button>
             </form>

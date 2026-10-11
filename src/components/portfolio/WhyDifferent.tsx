@@ -11,9 +11,7 @@ export default function WhyDifferent() {
         className="max-w-3xl mx-auto text-center"
       >
         <p className="justified text-white/80 text-xl leading-relaxed">
-          I don't chase trends or build for demos.  
-          I focus on systems that hold up under real use — code that stays readable,
-          interfaces that stay calm, and decisions that make sense months later.
+          I question. I build. I become.
         </p>
       </motion.div>
     </section>
