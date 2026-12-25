@@ -8,37 +8,7 @@ import {
   playEntranceSoundOnce,
   initializeAudioOnInteraction,
 } from "@/utils/entranceSound";
-import InlineDynamicText from "@/components/ui/InlineDynamicText";
-import ButtonCreativeRight from "@/components/portfolio/ButtonCreativeRight";
-import ButtonHoverRight from "@/components/ui/ButtonHoverRight";
-
-const CinematicTagline = () => {
-  return (
-    <motion.p
-      initial={{ opacity: 0, y: 12 }}
-      animate={{
-        opacity: [0.85, 1, 0.85],
-        y: [0, -4, 0],
-      }}
-      transition={{
-        duration: 2,
-        repeat: Infinity,
-        repeatType: "reverse",
-        ease: "easeInOut",
-      }}
-      className="text-white/60 text-sm tracking-wide uppercase"
-      style={{
-        fontFamily: "Thunder-BlackLC, sans-serif",
-        textShadow: "0 0 24px rgba(255,140,60,0.25)",
-      }}
-    >
-      FULL-STACK DEVELOPER
-      CRAFTING IMMERSIVE DIGITAL SYSTEMS
-      <br className="hidden sm:block" />
-      AT THE INTERSECTION OF ENGINEERING, DESIGN, AND INTELLIGENCE.
-    </motion.p>
-  );
-};
+import { ArrowDown, Download } from "lucide-react";
 
 export default function HeroSection() {
   const [showIntro, setShowIntro] = useState(true);
@@ -86,7 +56,7 @@ export default function HeroSection() {
       }}
     >
       {/* ================= BACKGROUND VIDEOS ================= */}
-      <div className="absolute inset-0 flex items-center justify-center">
+      <div className="absolute inset-x-0 top-16 h-[50%] md:top-0 md:left-auto md:right-0 md:h-full md:w-[58%]">
         {/* Intro video */}
         <motion.video
           ref={introVideoRef}
@@ -117,88 +87,57 @@ export default function HeroSection() {
         </motion.video>
       </div>
 
-      {/* ================= SOFT OVERLAY ================= */}
-      <div className="absolute inset-0" style={{
-        background: "linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,0.9))"
-      }} />
+      {/* ================= TEXT SCRIM ================= */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent md:bg-gradient-to-r md:via-black/40" />
 
       {/* ================= CONTENT ================= */}
-      <div className="relative z-10 min-h-screen flex items-end justify-center px-6 pb-40">
-        <div className="max-w-3xl mx-auto text-center">
-          {/* Eyebrow */}
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-orange-400 tracking-wide mb-3 text-sm uppercase"
-            style={{
-              fontFamily: "Thunder-BlackLC, sans-serif",
-            }}
-          >
-            
-          </motion.p>
+      <div className="relative z-10 flex min-h-screen items-end px-6 pb-16 pt-28 md:items-center md:pb-20">
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="mx-auto w-full max-w-6xl"
+        >
+          <p className="text-sm font-medium text-orange-300 md:text-base">
+            Shivaraj N Kengannavar, Bengaluru
+          </p>
 
-          {/* Name */}
-          <motion.h1
-            initial={{ opacity: 0, y: 22 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.15 }}
-            className="
-              text-white
-              leading-tight
-              mb-6
-              text-[clamp(2.8rem,6vw,5rem)]
-              uppercase
-            "
-            style={{
-              fontFamily: "Thunder-BlackLC, sans-serif",
-            }}
-          >
-          </motion.h1>
+          <h1 className="mt-4 max-w-2xl text-[clamp(2.6rem,6vw,4.75rem)] leading-[1.02] tracking-tight text-white">
+            Full-stack developer building{" "}
+            <span className="text-orange-400">AI-powered</span> web apps
+          </h1>
 
-          {/* ===== DYNAMIC TAGLINE ===== */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.35 }}
-            className="mb-6"
-          >
-            <InlineDynamicText />
-          </motion.div>
+          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
+            I take ideas from a rough sketch to something real, across React,
+            Node.js and Python. Oracle Cloud certified, B.Tech CSE 2026.
+          </p>
 
-         
-
-          {/* Actions */}
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.9 }}
-            className="flex flex-col sm:flex-row gap-3 justify-center"
-          >
-            <motion.div
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onHoverStart={playHoverSound}
-              onClick={() => {
+          <div className="mt-9 flex flex-wrap gap-3">
+            <a
+              href="#projects"
+              onMouseEnter={playHoverSound}
+              onClick={(e) => {
+                e.preventDefault();
                 document
                   .querySelector("#projects")
                   ?.scrollIntoView({ behavior: "smooth" });
                 playClickSound();
               }}
+              className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 bg-orange-500 text-black hover:bg-orange-400"
             >
-              <ButtonHoverRight />
-            </motion.div>
-
-            <motion.a
+              View projects <ArrowDown size={18} aria-hidden />
+            </a>
+            <a
               href={asset("/Shivaraj_N_Kengannavar_Resume.pdf")}
               download
-              onHoverStart={playHoverSound}
+              onMouseEnter={playHoverSound}
               onClick={playSuccessSound}
+              className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 border border-white/25 text-white hover:border-white/60 hover:bg-white/5"
             >
-              <ButtonCreativeRight />
-            </motion.a>
-          </motion.div>
-        </div>
+              Resume <Download size={18} aria-hidden />
+            </a>
+          </div>
+        </motion.div>
       </div>
 
       {/* ================= BOTTOM FADE ================= */}

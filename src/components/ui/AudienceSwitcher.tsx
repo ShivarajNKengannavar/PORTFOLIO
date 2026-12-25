@@ -89,12 +89,12 @@ export default function AudienceSwitcher() {
               transition={{ duration: 0.3, ease: "easeOut" }}
               className="text-center"
             >
-              <div className="glass-card p-8 rounded-3xl max-w-3xl mx-auto">
+              <div className="glass-card p-6 sm:p-8 rounded-3xl max-w-3xl mx-auto">
                 <div className="space-y-3">
                   {active.content.map((line, i) => (
                     <p
                       key={i}
-                      className="justified text-white/85 text-lg leading-relaxed"
+                      className="text-left text-white/85 text-base sm:text-lg leading-relaxed"
                     >
                       {line}
                     </p>
