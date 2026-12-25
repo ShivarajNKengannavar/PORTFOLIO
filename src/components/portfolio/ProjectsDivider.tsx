@@ -31,7 +31,7 @@ export default function ProjectsDivider() {
       scrollTrigger: {
         trigger: section,
         start: "top top", 
-        end: "+=400%",
+        end: "+=200%",
         scrub: 1, // Reduced scrub for better performance
         pin: true,
         anticipatePin: 1,

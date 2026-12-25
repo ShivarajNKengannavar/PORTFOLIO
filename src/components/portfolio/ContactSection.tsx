@@ -166,7 +166,7 @@ const ContactSection = () => {
             animate={isInView ? { opacity: 1, x: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.3 }}
           >
-            <form onSubmit={handleSubmit} className="glass-card p-4 space-y-3 rounded-[28px] border border-orange-500/30 bg-black/70 shadow-[0_20px_60px_rgba(255,120,0,0.12)]">
+            <form onSubmit={handleSubmit} className="glass-card p-5 sm:p-8 space-y-4 rounded-2xl">
               {submitStatus && (
                 <div className={`rounded-2xl border px-4 py-3 text-sm ${
                   submitStatus.success
@@ -178,46 +178,46 @@ const ContactSection = () => {
               )}
 
               <motion.div animate={{ scale: focusedField === "name" ? 1.01 : 1 }}>
-                <label className="mb-2 block text-sm font-medium text-orange-100/80">Your Name</label>
+                <label htmlFor="contact-name" className="mb-2 block text-sm font-medium text-white/85">Your Name</label>
                 <input
                   type="text"
-                  name="name"
+                  id="contact-name" name="name"
                   value={formState.name}
                   onChange={(e) => setFormState({ ...formState, name: e.target.value })}
                   onFocus={() => setFocusedField("name")}
                   onBlur={() => setFocusedField(null)}
                   placeholder="Your name"
-                  className="w-full rounded-2xl border border-white/10 bg-[#dfe8ec] px-5 py-4 text-base text-black placeholder:text-black/60 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30"
+                  className="w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 py-4 text-base text-white placeholder:text-white/50 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30"
                   required
                 />
               </motion.div>
 
               <motion.div animate={{ scale: focusedField === "email" ? 1.01 : 1 }}>
-                <label className="mb-2 block text-sm font-medium text-orange-100/80">Your Email</label>
+                <label htmlFor="contact-email" className="mb-2 block text-sm font-medium text-white/85">Your Email</label>
                 <input
                   type="email"
-                  name="email"
+                  id="contact-email" name="email"
                   value={formState.email}
                   onChange={(e) => setFormState({ ...formState, email: e.target.value })}
                   onFocus={() => setFocusedField("email")}
                   onBlur={() => setFocusedField(null)}
                   placeholder="you@example.com"
-                  className="w-full rounded-2xl border border-white/10 bg-[#dfe8ec] px-5 py-4 text-base text-black placeholder:text-black/60 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30"
+                  className="w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 py-4 text-base text-white placeholder:text-white/50 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30"
                   required
                 />
               </motion.div>
 
               <motion.div animate={{ scale: focusedField === "message" ? 1.01 : 1 }}>
-                <label className="mb-2 block text-sm font-medium text-orange-100/80">Your Message</label>
+                <label htmlFor="contact-message" className="mb-2 block text-sm font-medium text-white/85">Your Message</label>
                 <textarea
-                  name="message"
+                  id="contact-message" name="message"
                   value={formState.message}
                   onChange={(e) => setFormState({ ...formState, message: e.target.value })}
                   onFocus={() => setFocusedField("message")}
                   onBlur={() => setFocusedField(null)}
                   placeholder="Tell me about your project, idea, or collaboration."
                   rows={5}
-                  className="w-full rounded-2xl border border-white/10 bg-[#dfe8ec] px-5 py-4 text-base text-black placeholder:text-black/60 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30 resize-none"
+                  className="w-full rounded-2xl border border-white/20 bg-white/[0.06] px-5 py-4 text-base text-white placeholder:text-white/50 outline-none transition-all duration-300 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/30 resize-none"
                   required
                 />
               </motion.div>
@@ -227,7 +227,7 @@ const ContactSection = () => {
                 disabled={isSubmitting}
                 whileHover={{ scale: 1.01 }}
                 whileTap={{ scale: 0.98 }}
-                className="w-full rounded-2xl bg-gradient-to-r from-[#b8602b] via-[#ba4d1d] to-[#a1491c] px-6 py-4 text-base font-semibold text-white shadow-[0_12px_30px_rgba(186,77,29,0.45)] transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+                className="w-full rounded-2xl bg-orange-500 px-6 py-4 text-base font-semibold text-black transition-colors hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSubmitting ? (
                   <span className="flex items-center justify-center gap-2">

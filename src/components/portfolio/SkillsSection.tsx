@@ -1,171 +1,239 @@
 import { asset } from "@/lib/asset";
-import { motion, useInView } from "framer-motion";
-import { useRef, useState, useMemo } from "react";
-import OrbitingSkills from "@/components/ui/orbiting-skills";
+import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 
-// Organized by categories for easy navigation
-const skillCategories = {
-  "LANGUAGES": ["java", "python", "c", "c++"],
-  "FRONTEND": ["flutter", "angular", "react", "css", "html5"],
-  "BACKEND": ["node.js", "java", "c++", "restapi", "flask", "django"],
-  "DEVOPS": ["render", "firebase", "vercel", "docker"],
-  "TOOLS": ["git", "postman"],
-  "PLATFORMS": ["github", "visualstudiocode", "androidstudio"],
-  "DATABASES": ["redis", "mongodb", "postgresql", "mysql", "sqlite"],
-  "AI_ML": ["opencv", "ollama"]
+interface Skill {
+  name: string;
+  icon: string;
+  group: string;
+}
+
+const brand = (slug: string) => `https://cdn.simpleicons.org/${slug}`;
+const local = (file: string) => asset(`/assets/skills/${file}.svg`);
+
+const groups: Record<string, [name: string, icon: string][]> = {
+  Languages: [
+    ["Java", local("java")],
+    ["Python", brand("python")],
+    ["C", brand("c")],
+    ["C++", brand("cplusplus")],
+  ],
+  Frontend: [
+    ["React", brand("react")],
+    ["Angular", brand("angular")],
+    ["Flutter", brand("flutter")],
+    ["HTML5", brand("html5")],
+    ["CSS", brand("css")],
+  ],
+  Backend: [
+    ["Node.js", brand("nodedotjs")],
+    ["Flask", brand("flask")],
+    ["Django", brand("django")],
+    ["REST APIs", local("restapi")],
+  ],
+  Databases: [
+    ["PostgreSQL", brand("postgresql")],
+    ["MySQL", brand("mysql")],
+    ["MongoDB", brand("mongodb")],
+    ["Redis", brand("redis")],
+    ["SQLite", brand("sqlite")],
+  ],
+  "AI and vision": [
+    ["OpenCV", brand("opencv")],
+    ["Ollama", brand("ollama")],
+  ],
+  Cloud: [
+    ["Docker", brand("docker")],
+    ["Firebase", brand("firebase")],
+    ["Vercel", brand("vercel")],
+    ["Render", local("render")],
+  ],
+  Tools: [
+    ["Git", brand("git")],
+    ["GitHub", brand("github")],
+    ["Postman", brand("postman")],
+    ["VS Code", local("visualstudiocode")],
+    ["Android Studio", brand("androidstudio")],
+  ],
 };
 
+const skills: Skill[] = Object.entries(groups).flatMap(([group, items]) =>
+  items.map(([name, icon]) => ({ name, icon, group })),
+);
+
+// Neighbouring rows differ by one so centred rows interlock. Both add up to 29 skills.
+const WIDE_ROWS = [5, 6, 7, 6, 5];
+const NARROW_ROWS = [2, 3, 4, 3, 4, 3, 4, 3, 2, 1];
+
+const toRows = (pattern: number[]) => {
+  let start = 0;
+  return pattern.map((count) => skills.slice(start, (start += count)));
+};
+
+const HEX = "polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%)";
+const WIDE_QUERY = "(min-width: 768px)";
+
 const SkillsSection = () => {
-  const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, { once: true, margin: "-100px" });
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  
-  // Get active skills based on category (ensuring uniqueness for the 'All' view)
-  const activeSkillsList = useMemo(() => {
-    const list = activeCategory ? skillCategories[activeCategory as keyof typeof skillCategories] : Object.values(skillCategories).flat();
-    return [...new Set(list)];
-  }, [activeCategory]);
+  const combRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  const reduceMotion = useReducedMotion();
+  const [active, setActive] = useState<string | null>(null);
+  const [isWide, setIsWide] = useState(() => window.matchMedia(WIDE_QUERY).matches);
 
-  // Transform your skills into config format required by OrbitingSkills
-  const orbitingConfig = useMemo(() => {
-    return activeSkillsList.map((skill, index) => {
-      const totalSkills = activeSkillsList.length;
-      const halfSkills = Math.ceil(totalSkills / 2);
-      const isInner = index < halfSkills;
-      
-      const orbitIndex = isInner ? index : index - halfSkills;
-      const skillsInOrbit = isInner ? halfSkills : totalSkills - halfSkills;
-      const phaseShift = (orbitIndex * (Math.PI * 2)) / skillsInOrbit;
-      
-      const color = isInner ? 'orange' : 'black';
-      
-      // --- ICON URL LOGIC ---
-      let iconName = skill;
-      if (skill === "c++") iconName = "cplusplus";
-      if (skill === "c#") iconName = "csharp";
-      if (skill === "node.js") iconName = "nodedotjs";
-      
-      // List of icons that are naturally black and need to be forced to white
-      // to be visible on your dark background.
-      const darkIcons = ["github", "vercel", "flask", "nextjs", "express", "ollama", "linux", "apple"];
-      
-      let cdnUrl = `https://cdn.simpleicons.org/${iconName}`;
-      
-      // If it's a known dark icon, ask the CDN for the white version
-      if (darkIcons.includes(iconName.toLowerCase())) {
-        cdnUrl += "/white";
-      }
+  useEffect(() => {
+    const query = window.matchMedia(WIDE_QUERY);
+    const update = () => setIsWide(query.matches);
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
 
-      const localIcons: Record<string, string> = {
-        'visualstudiocode': asset('/assets/skills/visualstudiocode.svg'),
-        'java': asset('/assets/skills/java.svg'),
-        'render': asset('/assets/skills/render.svg'),
-        'restapi': asset('/assets/skills/restapi.svg')
+  // A light behind the comb: follows the cursor, or drifts by itself when there is none
+  useEffect(() => {
+    const comb = combRef.current;
+    if (!comb) return;
+    const cells = Array.from(comb.querySelectorAll<HTMLElement>("[data-cell]"));
+    let centres: { x: number; y: number }[] = [];
+    let frame = 0;
+    let light: { x: number; y: number } | null = null;
+
+    const measure = () => {
+      const box = comb.getBoundingClientRect();
+      centres = cells.map((cell) => {
+        const r = cell.getBoundingClientRect();
+        return { x: r.left - box.left + r.width / 2, y: r.top - box.top + r.height / 2 };
+      });
+    };
+
+    const paint = (time: number) => {
+      const w = comb.clientWidth;
+      const h = comb.clientHeight;
+      const goal = pointer.current ?? {
+        x: w * (0.5 + 0.32 * Math.sin(time / 1700)),
+        y: h * (0.5 + 0.34 * Math.sin(time / 1100 + 1)),
       };
-      
-      const imgUrl = localIcons[skill] || cdnUrl;
+      light = light
+        ? { x: light.x + (goal.x - light.x) * 0.12, y: light.y + (goal.y - light.y) * 0.12 }
+        : goal;
+      const radius = (cells[0]?.offsetWidth ?? 100) * 2.6;
+      cells.forEach((cell, i) => {
+        const distance = Math.hypot(centres[i].x - light!.x, centres[i].y - light!.y);
+        cell.style.setProperty("--lit", Math.max(0, 1 - distance / radius).toFixed(3));
+      });
+    };
 
-      return {
-        id: skill,
-        orbitRadius: isInner ? 100 : 180,
-        size: isInner ? 45 : 55,
-        speed: isInner ? 0.3 : -0.2,
-        imgUrl: imgUrl,
-        phaseShift: phaseShift,
-        glowColor: color as 'orange' | 'black',
-        label: skill.charAt(0).toUpperCase() + skill.slice(1)
-      };
+    const loop = (time: number) => {
+      paint(time);
+      frame = requestAnimationFrame(loop);
+    };
+
+    measure();
+    paint(0);
+    const resize = new ResizeObserver(measure);
+    resize.observe(comb);
+
+    // Only animate while the comb is on screen
+    const visibility = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting && !reduceMotion) frame = requestAnimationFrame(loop);
     });
-  }, [activeSkillsList]);
+    visibility.observe(comb);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      visibility.disconnect();
+    };
+  }, [isWide, reduceMotion]);
+
+  const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse") return;
+    const box = e.currentTarget.getBoundingClientRect();
+    pointer.current = { x: e.clientX - box.left, y: e.clientY - box.top };
+  };
 
   return (
-    <section
-      ref={ref}
-      id="skills"
-      className="relative py-16 md:py-20 px-6 overflow-hidden"
-      style={{ backgroundColor: "#000000" }}
-    >
-      {/* Background Effects */}
-      <div className="absolute inset-0 bg-grid opacity-20" />
-      
-      {/* Floating Gradient Orbs */}
-      <div className="absolute w-[600px] h-[600px] -top-40 -left-40 bg-orange-500/10 rounded-full blur-3xl animate-pulse" />
-      <div className="absolute w-[500px] h-[500px] top-1/3 -right-40 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000" />
-      <div className="absolute w-[400px] h-[400px] bottom-20 left-1/4 bg-blue-500/10 rounded-full blur-3xl animate-pulse delay-2000" />
+    <section id="skills" className="relative bg-black px-6 py-20 text-white md:py-28">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="text-[clamp(2.75rem,9vw,7rem)] leading-none tracking-tight">
+          Technical <span className="aurora-text">Skills</span>
+        </h2>
 
-      <div className="container relative z-10 mx-auto px-4 md:px-6">
-        {/* Section Header */}
-        <motion.div
-          className="text-center mb-16 md:mb-24"
-          initial={{ opacity: 0, y: 40 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-        >
-          <motion.h2
-            className="font-bodoni italic font-bold text-[clamp(3.2rem,8vw,6.5rem)] tracking-[-0.02em] leading-[0.92] mb-4"
-          >
-            Technical <span className="aurora-text">Skills </span>
-          </motion.h2>
-        </motion.div>
-
-        {/* Category Tabs */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex flex-wrap justify-center gap-3 mb-12"
-        >
-          <button
-            onClick={() => setActiveCategory(null)}
-            className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
-              activeCategory === null
-                ? 'bg-orange-500 text-white border-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.4)]'
-                : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10 hover:text-white'
-            }`}
-          >
-            All Skills
-          </button>
-          {Object.keys(skillCategories).map((categoryName) => (
+        <div className="mb-12 mt-8 flex flex-wrap gap-2 md:mb-14" role="group" aria-label="Highlight skills by type">
+          {Object.keys(groups).map((group) => (
             <button
-              key={categoryName}
-              onClick={() => setActiveCategory(categoryName)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-all duration-300 border ${
-                activeCategory === categoryName
-                  ? 'bg-orange-500 text-white border-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.4)]'
-                  : 'bg-white/5 text-white/60 border-white/10 hover:bg-white/10 hover:text-white'
+              key={group}
+              type="button"
+              aria-pressed={active === group}
+              onClick={() => setActive(active === group ? null : group)}
+              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400 ${
+                active === group
+                  ? "border-orange-500 bg-orange-500 text-black"
+                  : "border-white/20 text-white/80 hover:border-white/50 hover:text-white"
               }`}
             >
-              {categoryName}
+              {group}
             </button>
           ))}
-        </motion.div>
+        </div>
 
-        {/* ORBITING SKILLS VISUALIZATION */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={isInView ? { opacity: 1, scale: 1 } : {}}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="relative w-full h-[320px] sm:h-[500px] flex items-center justify-center"
+          ref={combRef}
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true, margin: "-80px" }}
+          transition={{ duration: 0.9 }}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={() => (pointer.current = null)}
+          className="[--hex:calc((100vw-48px)/4-4px)] md:[--hex:min(150px,calc((100vw-80px)/7-6px))]"
         >
-          {/* The wheel has a fixed ~415px diameter, so scale it to fit phones */}
-          <div className="h-[440px] w-[440px] shrink-0 scale-[0.62] min-[375px]:scale-[0.7] sm:scale-100">
-            <OrbitingSkills key={activeCategory || "all"} customSkills={orbitingConfig} />
-          </div>
-        </motion.div>
-
-        {/* Skills count indicator */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, delay: 0.8 }}
-          className="text-center mt-8"
-        >
-          <p className="text-muted-foreground font-mono text-sm">
-            <span className="font-bold text-xl mr-2 text-white">
-              {activeSkillsList.length}
-            </span>
-            {activeCategory ? `${activeCategory} TECHNOLOGIES` : 'TOTAL TECHNOLOGIES'}
-          </p>
+          {toRows(isWide ? WIDE_ROWS : NARROW_ROWS).map((row, rowIndex) => (
+            <ul
+              key={rowIndex}
+              className="flex justify-center gap-1"
+              style={{ marginTop: rowIndex ? "calc(var(--hex) * -0.2887 + 4px)" : 0 }}
+            >
+              {row.map((skill) => {
+                const on = active === skill.group;
+                return (
+                  <li
+                    key={skill.name}
+                    data-cell
+                    className={`group relative shrink-0 transition-opacity duration-300 ${
+                      active && !on ? "opacity-30" : ""
+                    }`}
+                    style={{ width: "var(--hex)", height: "calc(var(--hex) * 1.1547)", clipPath: HEX }}
+                  >
+                    <span className="absolute inset-0 bg-[#30261d]" />
+                    <span className="absolute inset-0 bg-[#ff9d2e]" style={{ opacity: "var(--lit, 0)" }} />
+                    <span
+                      className={`absolute inset-[2px] transition-colors duration-300 group-hover:bg-orange-500 ${
+                        on ? "bg-orange-500" : "bg-[#120e0b]"
+                      }`}
+                      style={{ clipPath: HEX }}
+                    />
+                    <span
+                      className="absolute inset-[2px] bg-gradient-to-b from-[#ff9d2e] to-[#b8400a]"
+                      style={{ clipPath: HEX, opacity: "calc(var(--lit, 0) * 0.55)" }}
+                    />
+                    <span
+                      className={`relative flex h-full flex-col items-center justify-center gap-1.5 px-1 text-center text-[11px] font-medium leading-tight transition-colors duration-300 group-hover:text-black md:gap-3 md:text-sm ${
+                        on ? "text-black" : "text-white"
+                      }`}
+                    >
+                      <img
+                        src={skill.icon}
+                        alt=""
+                        className={`h-6 w-6 object-contain transition duration-300 group-hover:scale-110 group-hover:[filter:brightness(0)] md:h-10 md:w-10 ${
+                          on ? "[filter:brightness(0)]" : "[filter:brightness(0)_invert(1)]"
+                        }`}
+                      />
+                      {skill.name}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          ))}
         </motion.div>
       </div>
     </section>

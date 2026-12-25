@@ -1,5 +1,5 @@
 import { asset } from "@/lib/asset";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import introVideo from "@/assets/video/hero-bg.webm";
 import loopVideo from "@/assets/video/hero_bg.webm";
@@ -10,7 +10,22 @@ import {
 } from "@/utils/entranceSound";
 import { ArrowDown, Download } from "lucide-react";
 
+const HEADLINE = ["Full-stack", "developer", "building", "AI-powered", "web", "apps"];
+
 export default function HeroSection() {
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+  // Scrolling pushes the camera into the honeycomb while the copy lifts away
+  const videoScale = useTransform(scrollYProgress, [0, 1], [1, reduceMotion ? 1 : 3.2]);
+  const videoX = useTransform(scrollYProgress, [0, 1], ["0%", reduceMotion ? "0%" : "-22%"]);
+  const videoOpacity = useTransform(scrollYProgress, [0.65, 1], [1, 0]);
+  const copyY = useTransform(scrollYProgress, [0, 0.5], [0, reduceMotion ? 0 : -140]);
+  const copyOpacity = useTransform(scrollYProgress, [0.1, 0.45], [1, 0]);
+  const copyEvents = useTransform(copyOpacity, (o) => (o < 0.2 ? "none" : "auto"));
   const [showIntro, setShowIntro] = useState(true);
   const introVideoRef = useRef<HTMLVideoElement>(null);
   const loopVideoRef = useRef<HTMLVideoElement>(null);
@@ -49,14 +64,16 @@ export default function HeroSection() {
 
   return (
     <section
+      ref={sectionRef}
       id="hero"
-      className="relative min-h-screen w-full overflow-hidden"
-      style={{
-        backgroundColor: "#000000"
-      }}
+      className="relative h-[190vh] w-full bg-black"
     >
+      <div className="sticky top-0 min-h-screen w-full overflow-hidden">
       {/* ================= BACKGROUND VIDEOS ================= */}
-      <div className="absolute inset-x-0 top-16 h-[50%] md:top-0 md:left-auto md:right-0 md:h-full md:w-[58%]">
+      <motion.div
+        style={{ scale: videoScale, x: videoX, opacity: videoOpacity }}
+        className="absolute inset-x-0 top-16 h-[50%] md:top-0 md:left-auto md:right-0 md:h-full md:w-[58%]"
+      >
         {/* Intro video */}
         <motion.video
           ref={introVideoRef}
@@ -85,7 +102,7 @@ export default function HeroSection() {
         >
           <source src={loopVideo} type="video/webm" />
         </motion.video>
-      </div>
+      </motion.div>
 
       {/* ================= TEXT SCRIM ================= */}
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent md:bg-gradient-to-r md:via-black/40" />
@@ -93,18 +110,26 @@ export default function HeroSection() {
       {/* ================= CONTENT ================= */}
       <div className="relative z-10 flex min-h-screen items-end px-6 pb-16 pt-28 md:items-center md:pb-20">
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
+          style={{ y: copyY, opacity: copyOpacity, pointerEvents: copyEvents }}
           className="mx-auto w-full max-w-6xl"
         >
           <p className="text-sm font-medium text-orange-300 md:text-base">
             Shivaraj N Kengannavar, Bengaluru
           </p>
 
-          <h1 className="mt-4 max-w-2xl text-[clamp(2.6rem,6vw,4.75rem)] leading-[1.02] tracking-tight text-white">
-            Full-stack developer building{" "}
-            <span className="text-orange-400">AI-powered</span> web apps
+          <h1 className="mt-4 max-w-3xl text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.98] tracking-tight text-white">
+            {HEADLINE.map((word, i) => (
+              <span key={word}>
+                <motion.span
+                  className={`inline-block origin-bottom-left ${word === "AI-powered" ? "text-orange-400" : ""}`}
+                  initial={{ opacity: 0, y: "0.7em", rotate: 8 }}
+                  animate={{ opacity: 1, y: 0, rotate: 0 }}
+                  transition={{ duration: 0.8, delay: 0.15 + i * 0.09, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  {word}
+                </motion.span>{" "}
+              </span>
+            ))}
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
@@ -144,6 +169,7 @@ export default function HeroSection() {
       <div className="absolute bottom-0 left-0 right-0 h-32" style={{
         background: "linear-gradient(to top, #000000, transparent)"
       }} />
+      </div>
     </section>
   );
 }
