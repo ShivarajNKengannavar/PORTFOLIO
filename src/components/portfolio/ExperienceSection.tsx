@@ -1,4 +1,5 @@
-import { motion } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
+import { useRef } from "react";
 
 const experiences = [
   {
@@ -33,13 +34,27 @@ const experiences = [
 ];
 
 export default function ExperienceSection() {
+  const listRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ["start 65%", "end 65%"],
+  });
+
   return (
     <section id="experience" className="relative bg-black px-6 py-20 text-white md:py-28">
       <div className="mx-auto max-w-6xl">
-        <h2 className="mb-12 text-[clamp(2.5rem,7vw,4.5rem)] leading-none tracking-tight md:mb-16">
+        <h2 className="mb-12 text-[clamp(2.75rem,9vw,7rem)] leading-none tracking-tight md:mb-16">
           My <span className="aurora-text">Journey</span>
         </h2>
 
+        <div ref={listRef} className="relative">
+        {/* Rail fills with amber on scroll: left edge on phones, between the columns on desktop */}
+        <div aria-hidden className="absolute bottom-0 left-[4.5px] top-3 w-[3px] rounded bg-white/15 md:left-[12.2rem]">
+          <motion.div
+            style={{ scaleY: scrollYProgress }}
+            className="h-full w-full origin-top rounded bg-gradient-to-b from-[#ffb347] to-orange-600"
+          />
+        </div>
         <ol>
           {experiences.map((exp) => (
             <motion.li
@@ -48,13 +63,8 @@ export default function ExperienceSection() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
               transition={{ duration: 0.45 }}
-              className="group relative grid gap-x-10 pb-12 pl-8 last:pb-0 md:grid-cols-[11rem_1fr] md:pl-0"
+              className="relative grid gap-x-10 pb-16 pl-8 last:pb-0 md:grid-cols-[11rem_1fr] md:pl-0"
             >
-              {/* Rail and marker: left edge on phones, between the columns on desktop */}
-              <span
-                aria-hidden
-                className="absolute bottom-0 left-[5px] top-3 w-0.5 bg-white/15 group-last:hidden md:left-[12.25rem]"
-              />
               <span
                 aria-hidden
                 className={`absolute left-0 top-2 h-3 w-3 rounded-full border-2 border-orange-500 md:left-[11.95rem] ${
@@ -65,8 +75,8 @@ export default function ExperienceSection() {
               <p className="text-[15px] font-medium leading-7 text-orange-300">{exp.period}</p>
 
               <div className="md:pl-6">
-                <h3 className="text-2xl leading-7 text-white md:text-3xl md:leading-7">{exp.title}</h3>
-                <p className="mt-2 text-base font-medium text-white/85">{exp.org}</p>
+                <h3 className="text-3xl leading-8 text-white md:text-5xl md:leading-[0.8]">{exp.title}</h3>
+                <p className="mt-2 text-base font-medium text-white/85 md:mt-5">{exp.org}</p>
                 <p className="mt-3 max-w-2xl text-base leading-relaxed text-white/70">{exp.desc}</p>
                 <ul className="mt-4 flex flex-wrap gap-2">
                   {exp.tags.map((tag) => (
@@ -79,6 +89,7 @@ export default function ExperienceSection() {
             </motion.li>
           ))}
         </ol>
+        </div>
       </div>
     </section>
   );

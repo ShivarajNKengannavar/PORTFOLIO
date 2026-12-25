@@ -68,13 +68,14 @@ const Navigation = () => {
     // Use Intersection Observer for reliable detection
     const observerOptions = {
       root: null,
-      rootMargin: '-20%',
-      threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5]
+      // Whichever section crosses the middle of the screen is active, however tall it is
+      rootMargin: '-50% 0px -50% 0px',
+      threshold: 0
     };
 
     const observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting && entry.intersectionRatio > 0.1) {
+        if (entry.isIntersecting) {
           const sectionId = entry.target.id;
           setActiveSection(sectionId);
         }
