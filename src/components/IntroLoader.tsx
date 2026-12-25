@@ -347,7 +347,7 @@ export default function IntroLoader({ onComplete }: IntroLoaderProps) {
 }, [audioStarted]);
 
 useEffect(() => {
-  const introAudio = new Audio(asset('/sounds/intro.mp3'));
+  const introAudio = new Audio(asset('/sounds/intro.wav'));
   introAudio.volume = 0.15;
   audioRef.current = introAudio;
 }, []);

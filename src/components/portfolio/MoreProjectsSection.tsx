@@ -3,7 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import ProjectCard from './ProjectCard';
 import { projects } from '@/data/projects';
-import coverImage from '@/assets/cover-innovations.webp';
+import coverImage from '@/assets/cover-innovations.png';
 
 gsap.registerPlugin(ScrollTrigger);
 
