@@ -1,10 +1,11 @@
+import { asset } from "@/lib/asset";
 const items = [
-  "/about/about-01.jpg",
-  "/about/about-02.jpg",
-  "/about/about-03.jpg",
-  "/about/about-04.jpg",
-  "/about/about-05.jpg",
-  "/about/about-06.jpg",
+  asset("/about/about-01.jpg"),
+  asset("/about/about-02.jpg"),
+  asset("/about/about-03.jpg"),
+  asset("/about/about-04.jpg"),
+  asset("/about/about-05.jpg"),
+  asset("/about/about-06.jpg"),
 ];
 
 export default function About3DRing() {

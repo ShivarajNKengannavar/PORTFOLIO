@@ -1,4 +1,5 @@
 "use client"; // Premium 3D Experience Logic Enabled
+import { asset } from "@/lib/asset";
 
 import { useRef, useLayoutEffect } from "react";
 import gsap from "gsap";
@@ -94,7 +95,7 @@ export default function ExperienceSection() {
       className="relative h-screen bg-neutral-950 overflow-hidden flex flex-col"
     >
       {/* BACKGROUND TEXTURES & DEPTH */}
-      <div className="absolute inset-0 bg-[url('/textures/grain.png')] opacity-10 pointer-events-none z-0 mix-blend-overlay" />
+      <div className="absolute inset-0 opacity-10 pointer-events-none z-0 mix-blend-overlay" style={{ backgroundImage: `url(${asset("/textures/grain.png")})` }} />
       <div className="absolute inset-0 bg-neutral-950">
         {/* Animated Gradient Orbs for depth */}
         <div className="absolute top-0 left-1/4 w-[500px] h-[500px] bg-orange-600/10 rounded-full blur-[120px] animate-pulse" />

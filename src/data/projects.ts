@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 export interface Project {
   id: string;
   title: string;
@@ -22,7 +23,7 @@ export const projects: Project[] = [
     title: "SecureStego",
     subtitle: "Multi-Media Steganography Suite",
     description: "A pioneering steganography solution that elegantly conceals secrets within images, audio, and video. Featuring AES-256 encryption and a beautiful Flask-based interface, it transforms invisible data protection into an art form.",
-    image: "/projects/securestego.png",
+    image: asset("/projects/securestego.png"),
     progressLabel: "Achieving 99% data integrity with invisible embedding",
     progressValue: 99,
     stats: [
@@ -39,7 +40,7 @@ export const projects: Project[] = [
     title: "hiREsume",
     subtitle: "AI-Powered Career Platform",
     description: "An intelligent resume screening ecosystem that harnesses power of AI to match talents with opportunities. Built with semantic understanding and advanced NLP, it revolutionizes how companies discover exceptional candidates.",
-    image: "/projects/hiresume.png",
+    image: asset("/projects/hiresume.png"),
     progressLabel: "90%+ accuracy in semantic job matching",
     progressValue: 90,
     stats: [
@@ -56,7 +57,7 @@ export const projects: Project[] = [
     title: "Precision Fertilizer",
     subtitle: "Sustainable Agriculture Innovation",
     description: "A machine learning solution that optimizes fertilizer recommendations for healthier crops and a healthier planet. By analyzing soil conditions and crop requirements, it reduces waste while maximizing yield.",
-    image: "/projects/precision-fertilizer.png",
+    image: asset("/projects/precision-fertilizer.png"),
     progressLabel: "20% reduction in fertilizer waste",
     progressValue: 80,
     stats: [
@@ -73,7 +74,7 @@ export const projects: Project[] = [
     title: "GreenHub",
     subtitle: "Integrated Online Nursery Management System",
     description: "A comprehensive digital ecosystem designed to streamline nursery operations and enhance plant-shopping experience. By bridging the gap between botanical inventory management and e-commerce, it transforms traditional plant nurseries into efficient, modern retail hubs.",
-    image: "/projects/greenhub.png",
+    image: asset("/projects/greenhub.png"),
     progressLabel: "95% Operational Efficiency with 100% Order Accuracy",
     progressValue: 95,
     stats: [
@@ -90,7 +91,7 @@ export const projects: Project[] = [
     title: "PyroGuard AI",
     subtitle: "Real-Time Fire Detection & Segmentation",
     description: "A high-performance computer vision system engineered to identify and isolate fire hazards in real-time. Utilizing state-of-the-art deep learning architectures, it doesn't just detect presence of fire—it precisely segments flame boundaries to provide actionable data for emergency response and automated suppression systems.",
-    image: "/projects/pyroguard.png",
+    image: asset("/projects/pyroguard.png"),
     progressLabel: "96% Detection Accuracy with 45ms Inference Speed",
     progressValue: 96,
     stats: [
@@ -107,7 +108,7 @@ export const projects: Project[] = [
     title: "VAIDYA",
     subtitle: "Disease Prediction & Drug Recommendation System",
     description: "A cutting-edge healthcare assistant that leverages machine learning to bridge the gap between symptom recognition and clinical guidance. VAIDYA (meaning 'Physician' in Sanskrit) analyzes user-input symptoms to predict potential ailments with high precision and provides data-driven recommendations for medications, precautions, and lifestyle adjustments.",
-    image: "/projects/vaidya.png",
+    image: asset("/projects/vaidya.png"),
     progressLabel: "96% Prediction Accuracy across 40+ Disease Categories",
     progressValue: 96,
     stats: [

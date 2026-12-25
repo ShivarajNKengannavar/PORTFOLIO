@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import introVideo from "@/assets/video/hero-bg.webm";
@@ -189,7 +190,7 @@ export default function HeroSection() {
             </motion.div>
 
             <motion.a
-              href="/Shivaraj_N_Kengannavar_Resume.pdf"
+              href={asset("/Shivaraj_N_Kengannavar_Resume.pdf")}
               download
               onHoverStart={playHoverSound}
               onClick={playSuccessSound}

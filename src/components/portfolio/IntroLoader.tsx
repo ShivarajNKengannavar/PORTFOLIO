@@ -1,4 +1,5 @@
 'use client';
+import { asset } from "@/lib/asset";
 
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
@@ -206,8 +207,8 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
   }, [clicked]);
 
   useEffect(() => {
-    const introAudio = new Audio('/sounds/intro.wav'); introAudio.volume = 0.15; audioRef.current = introAudio;
-    const glitchAudio = new Audio('/sounds/glitch.mp3'); glitchAudio.volume = 0.3; (window as any).glitchAudio = glitchAudio;
+    const introAudio = new Audio(asset('/sounds/intro.wav')); introAudio.volume = 0.15; audioRef.current = introAudio;
+    const glitchAudio = new Audio(asset('/sounds/glitch.mp3')); glitchAudio.volume = 0.3; (window as any).glitchAudio = glitchAudio;
   }, []);
 
   useEffect(() => {

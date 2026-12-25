@@ -5,6 +5,8 @@ import { componentTagger } from "lovable-tagger";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  // GitHub Pages serves the site from /PORTFOLIO/; other hosts (e.g. Vercel) use the root.
+  base: process.env.GITHUB_PAGES === "true" ? "/PORTFOLIO/" : "/",
   server: {
     host: "::",
     port: 8080,

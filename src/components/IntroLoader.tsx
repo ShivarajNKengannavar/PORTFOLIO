@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { useEffect, useState, useRef, useCallback } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
@@ -346,7 +347,7 @@ export default function IntroLoader({ onComplete }: IntroLoaderProps) {
 }, [audioStarted]);
 
 useEffect(() => {
-  const introAudio = new Audio('/sounds/intro.wav');
+  const introAudio = new Audio(asset('/sounds/intro.wav'));
   introAudio.volume = 0.15;
   audioRef.current = introAudio;
 }, []);

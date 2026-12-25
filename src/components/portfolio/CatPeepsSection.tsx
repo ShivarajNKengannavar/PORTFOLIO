@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { motion } from "framer-motion";
 import { useRef, useEffect } from "react";
 
@@ -59,7 +60,7 @@ export default function CatPeepsSection() {
       {/* ===== VIDEO ===== */}
       <motion.video
         ref={videoRef}
-        src="/textures/cat-peeps.webm"
+        src={asset("/textures/cat-peeps.webm")}
         muted
         loop
         playsInline

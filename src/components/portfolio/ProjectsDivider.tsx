@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { useRef, useLayoutEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -55,7 +56,7 @@ export default function ProjectsDivider() {
     >
       <div className="absolute inset-0 z-0 opacity-60">
         <img
-          src="/textures/grain.avif"
+          src={asset("/textures/grain.avif")}
           alt="texture"
           className="w-full h-full object-cover"
           draggable={false}

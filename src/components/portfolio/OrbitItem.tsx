@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { motion, useTransform, useMotionValue } from 'framer-motion';
 import { useMagneticHover } from './useMagneticHover';
 import { useEffect, useState } from 'react';
@@ -60,7 +61,7 @@ export const OrbitItem = ({
     const img = new Image();
     img.onload = () => setHasSvg(true);
     img.onerror = () => setHasSvg(false);
-    img.src = `/logos/${slug}.svg`;
+    img.src = asset(`/logos/${slug}.svg`);
   }, [slug]);
   
   const scrollY = useMotionValue(0);
@@ -131,7 +132,7 @@ export const OrbitItem = ({
         >
           {hasSvg ? (
             <img
-              src={`/logos/${slug}.svg`}
+              src={asset(`/logos/${slug}.svg`)}
               alt={skill}
               className="w-8 h-8 object-contain"
               style={{

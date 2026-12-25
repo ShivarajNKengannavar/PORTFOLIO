@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { motion, useInView } from "framer-motion";
 import { useRef, useState, useMemo } from "react";
 import OrbitingSkills from "@/components/ui/orbiting-skills";
@@ -56,10 +57,10 @@ const SkillsSection = () => {
       }
 
       const localIcons: Record<string, string> = {
-        'visualstudiocode': '/assets/skills/visualstudiocode.svg',
-        'java': '/assets/skills/java.svg',
-        'render': '/assets/skills/render.svg',
-        'restapi': '/assets/skills/restapi.svg'
+        'visualstudiocode': asset('/assets/skills/visualstudiocode.svg'),
+        'java': asset('/assets/skills/java.svg'),
+        'render': asset('/assets/skills/render.svg'),
+        'restapi': asset('/assets/skills/restapi.svg')
       };
       
       const imgUrl = localIcons[skill] || cdnUrl;
