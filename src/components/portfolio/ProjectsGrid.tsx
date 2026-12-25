@@ -1,3 +1,4 @@
+import { asset } from "@/lib/asset";
 import { motion } from "framer-motion";
 import { ArrowUpRight, Github } from "lucide-react";
 
@@ -6,70 +7,66 @@ interface Project {
   subtitle: string;
   description: string;
   techStack: string[];
-  category: string;
   image: string;
+  imageAlt: string;
   sourceLink: string;
   /** Optional live demo; the link only renders when set. */
   demoLink?: string;
 }
 
-const unsplash = (id: string) =>
-  `https://images.unsplash.com/${id}?q=70&w=800&auto=format&fit=crop`;
-
-// TODO: swap the stock photos for real screenshots of each project.
 const projects: Project[] = [
   {
     title: "hiREsume",
     subtitle: "AI-Powered Career Platform",
-    description: "Intelligent resume screening using NLP to match talents with opportunities.",
-    techStack: ["LangChain", "ChromaDB", "React"],
-    category: "AI/ML",
-    image: unsplash("photo-1653038417332-6db0ff9d4bfb"),
+    description: "Builds ATS-friendly resumes, compares them against job descriptions and suggests improvements.",
+    techStack: ["Python", "Streamlit", "Gemini API"],
+    image: asset("/projects/hiresume.webp"),
+    imageAlt: "hiREsume resume builder form",
     sourceLink: "https://github.com/ShivarajNKengannavar/hiREsume-AI---Complete-Career-Optimization-Platform",
   },
   {
     title: "PyroGuard AI",
     subtitle: "Fire Detection & Segmentation",
-    description: "Computer vision system for real-time fire identification.",
-    techStack: ["PyTorch", "OpenCV"],
-    category: "Computer Vision",
-    image: unsplash("photo-1608723724615-d04aec3d1fa7"),
+    description: "Isolates fire regions in live video, with a map view and image upload for analysis.",
+    techStack: ["PyTorch", "OpenCV", "Flask", "Next.js"],
+    image: asset("/projects/pyroguard.webp"),
+    imageAlt: "PyroGuard map dashboard with location search and image upload",
     sourceLink: "https://github.com/ShivarajNKengannavar/REAL-TIME-FIRE-DETECTION-AND-SEGMENTATION",
   },
   {
     title: "VAIDYA",
     subtitle: "Disease Prediction System",
-    description: "Healthcare assistant leveraging ML to bridge symptom recognition and clinical guidance.",
-    techStack: ["Scikit-Learn", "Flask", "Pandas"],
-    category: "Healthcare",
-    image: unsplash("photo-1505751172876-fa1923c5c528"),
+    description: "Healthcare assistant that suggests likely conditions from symptoms and recommends medication.",
+    techStack: ["React", "TypeScript", "Supabase"],
+    image: asset("/projects/vaidya.webp"),
+    imageAlt: "VAIDYA Health AI home page",
     sourceLink: "https://github.com/ShivarajNKengannavar/VAIDYA---Disease-Prediction-Drug-Recommendation",
   },
   {
-    title: "SecureStego",
+    title: "StegoShield",
     subtitle: "Multi-Media Steganography Suite",
-    description: "A steganography solution concealing secrets within images, audio, and video with AES-256 encryption.",
+    description: "Hides data inside images, audio, video and text, protected with AES-256 and RSA encryption.",
     techStack: ["Python", "Flask", "React"],
-    category: "Security",
-    image: unsplash("photo-1614064548237-096f735f344f"),
-    sourceLink: "https://github.com/ShivarajNKengannavar?tab=repositories",
+    image: asset("/projects/stegoshield.webp"),
+    imageAlt: "StegoShield screen for encoding a file",
+    sourceLink: "https://github.com/ShivarajNKengannavar/StegoShield",
   },
   {
     title: "Precision Fertilizer",
     subtitle: "Sustainable Agriculture Innovation",
-    description: "ML solution optimizing fertilizer recommendations for healthier crops.",
-    techStack: ["Scikit-learn", "Pandas", "Flask"],
-    category: "Agriculture",
-    image: unsplash("photo-1523741543316-beb7fc7023d8"),
+    description: "Recommends crops and fertilizers, and identifies plant diseases from a photo.",
+    techStack: ["PyTorch", "Scikit-learn", "Flask"],
+    image: asset("/projects/plant-advisory.webp"),
+    imageAlt: "Plant advisory app home page",
     sourceLink: "https://github.com/ShivarajNKengannavar/Plant-Advisory-and-Disease-Detection-System",
   },
   {
     title: "GreenHub",
     subtitle: "Online Nursery Management",
-    description: "Digital ecosystem designed to streamline nursery operations and e-commerce.",
-    techStack: ["TypeScript", "MySQL"],
-    category: "E-Commerce",
-    image: unsplash("photo-1745601690159-19501e01b816"),
+    description: "Plant store with a cart, reviews and stock tracking, plus an admin dashboard for products.",
+    techStack: ["React", "TypeScript", "Node.js", "PostgreSQL"],
+    image: asset("/projects/greenhub.webp"),
+    imageAlt: "Nursery store product collection page",
     sourceLink: "https://github.com/ShivarajNKengannavar/ONLINE-NURSERY-MANAGEMENT-SYSTEM",
   },
 ];
@@ -88,13 +85,10 @@ const ProjectCard = ({ project, index }: { project: Project; index: number }) =>
     <div className="relative aspect-[16/10] overflow-hidden bg-white/5">
       <img
         src={project.image}
-        alt=""
+        alt={project.imageAlt}
         loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
       />
-      <span className="absolute left-4 top-4 rounded-full bg-black/75 px-3 py-1 text-xs font-medium text-orange-200">
-        {project.category}
-      </span>
     </div>
 
     <div className="flex flex-1 flex-col p-6">
