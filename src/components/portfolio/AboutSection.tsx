@@ -34,7 +34,7 @@ const AboutSection = () => {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={isInView ? { opacity: 1, scale: 1 } : {}}
             transition={{ duration: 0.5, delay: 0.2 }}
-            className="inline-flex items-center gap-3 px-6 py-3 bg-gradient-to-r from-orange-500/20 to-orange-600/20 border border-orange-400/30 rounded-full backdrop-blur-sm"
+            className="inline-flex max-w-full items-center gap-2 whitespace-nowrap px-4 py-3 sm:gap-3 sm:px-6 bg-gradient-to-r from-orange-500/20 to-orange-600/20 border border-orange-400/30 rounded-full backdrop-blur-sm"
           >
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-orange-400 rounded-full animate-pulse"></div>
@@ -47,7 +47,7 @@ const AboutSection = () => {
             </div>
             <div className="h-4 w-px bg-orange-400/30"></div>
             <div className="flex items-center gap-2">
-              <span className="text-orange-300 text-sm">Graduated</span>
+              <span className="hidden text-orange-300 text-sm sm:inline">Graduated</span>
               <span className="text-white font-semibold text-sm">2026</span>
             </div>
           </motion.div>

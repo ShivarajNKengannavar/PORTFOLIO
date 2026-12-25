@@ -321,7 +321,7 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
         <button 
             ref={buttonRef} 
             onClick={handleClick} 
-            className="btn"
+            className="btn font-display"
             disabled={clicked} 
         >
           SHIVARAJ N KENGANNAVAR

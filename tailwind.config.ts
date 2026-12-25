@@ -19,6 +19,10 @@ export default {
     },
     extend: {
       fontFamily: {
+        // Display face for headings and the wordmark; Inter for everything else
+        sans: ["Inter", "system-ui", "sans-serif"],
+        serif: ["Swear-Display-Black-Italic", "serif"],
+        display: ["Swear-Display-Black-Italic", "serif"],
         playfair: ["Playfair Display", "serif"],
         montserrat: ["Montserrat", "sans-serif"],
       },

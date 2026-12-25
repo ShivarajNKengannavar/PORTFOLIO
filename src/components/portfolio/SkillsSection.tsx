@@ -145,9 +145,12 @@ const SkillsSection = () => {
           initial={{ opacity: 0, scale: 0.8 }}
           animate={isInView ? { opacity: 1, scale: 1 } : {}}
           transition={{ duration: 0.8, delay: 0.3 }}
-          className="relative w-full h-[500px] flex items-center justify-center"
+          className="relative w-full h-[320px] sm:h-[500px] flex items-center justify-center"
         >
-          <OrbitingSkills key={activeCategory || "all"} customSkills={orbitingConfig} />
+          {/* The wheel has a fixed ~415px diameter, so scale it to fit phones */}
+          <div className="h-[440px] w-[440px] shrink-0 scale-[0.62] min-[375px]:scale-[0.7] sm:scale-100">
+            <OrbitingSkills key={activeCategory || "all"} customSkills={orbitingConfig} />
+          </div>
         </motion.div>
 
         {/* Skills count indicator */}
