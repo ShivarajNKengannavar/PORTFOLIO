@@ -38,16 +38,6 @@ const milestones: Milestone[] = [
     factLabel: "students mentored",
   },
   {
-    short: "Oracle",
-    year: 2025,
-    title: "OCI Certified",
-    org: "Oracle Cloud",
-    period: "2025",
-    desc: "Certified in Oracle Cloud Infrastructure, Generative AI foundations.",
-    fact: "OCI",
-    factLabel: "Gen AI certified",
-  },
-  {
     short: "Besant",
     year: 2025,
     title: "Java Intern",
@@ -57,6 +47,16 @@ const milestones: Milestone[] = [
     fact: "5+",
     factLabel: "projects",
     tags: "Java, MySQL",
+  },
+  {
+    short: "Oracle",
+    year: 2025,
+    title: "OCI Certified",
+    org: "Oracle Cloud",
+    period: "2025",
+    desc: "Certified in Oracle Cloud Infrastructure, Generative AI foundations.",
+    fact: "OCI",
+    factLabel: "Gen AI certified",
   },
   {
     short: "SHLR",
