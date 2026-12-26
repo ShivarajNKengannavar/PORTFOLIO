@@ -1,3 +1,4 @@
+import beeFrames from "@/assets/bee.webp";
 import { asset } from "@/lib/asset";
 import {
   motion,
@@ -71,43 +72,15 @@ const useBengaluruTime = () => {
   return time;
 };
 
-const Bee = ({ flying }: { flying: boolean }) => (
-  <svg viewBox="0 0 64 48" className="block w-full overflow-visible">
-    {[-22, 16].map((tilt, i) => (
-      <g key={tilt} transform={`rotate(${tilt} 32 20)`}>
-        <motion.ellipse
-          cx="32"
-          cy="9"
-          rx="7.5"
-          ry="13"
-          fill="#fff3dc"
-          fillOpacity="0.72"
-          style={{ transformBox: "fill-box", transformOrigin: "50% 100%" }}
-          animate={flying ? { scaleY: [1, 0.35, 1] } : { scaleY: 1 }}
-          transition={flying ? { duration: 0.09, repeat: Infinity, delay: i * 0.03 } : { duration: 0 }}
-        />
-      </g>
-    ))}
-    <clipPath id="bee-body">
-      <ellipse cx="31" cy="28" rx="19" ry="12.5" />
-    </clipPath>
-    <g clipPath="url(#bee-body)">
-      <rect x="8" y="12" width="48" height="32" fill="#ffb02e" />
-      <path d="M22 12h7v32h-7zM35 12h7v32h-7zM8 12h7v32H8z" fill="#1c0a02" />
-      <ellipse cx="30" cy="20" rx="17" ry="4" fill="#fff" fillOpacity="0.28" />
-    </g>
-    <circle cx="51" cy="26" r="8.5" fill="#1c0a02" />
-    <circle cx="54" cy="24" r="2.2" fill="#fff3dc" />
-    <path d="M55 18q3-7 8-7M51 17q1-8 5-10" fill="none" stroke="#1c0a02" strokeWidth="2" strokeLinecap="round" />
-  </svg>
-);
+/** Three wing positions, side by side in one picture, played up and down */
+const WING_BEAT = [0, 1, 2, 1];
 
 const Footer = () => {
   const footerRef = useRef<HTMLElement>(null);
   const textRef = useRef<SVGTextElement>(null);
   const combRef = useRef<HTMLDivElement>(null);
   const beeRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const bees = useRef([0, 1, 2].map((i) => ({ x: 200 + i * 300, y: 120, vx: 0, vy: 0, left: false })));
+  const bees = useRef([0, 1, 2].map((i) => ({ x: 200 + i * 300, y: 120, vx: 0, vy: 0, left: false, turn: 1 })));
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const [fontSize, setFontSize] = useState(205);
   const reduceMotion = useReducedMotion();
@@ -159,8 +132,12 @@ const Footer = () => {
       bee.y += bee.vy;
       if (Math.abs(bee.vx) > 0.35) bee.left = bee.vx < 0;
       const bob = Math.sin(t * 7 + i) * 3;
-      const lean = Math.max(-24, Math.min(24, bee.vy * 5));
-      element.style.transform = `translate(${bee.x.toFixed(1)}px, ${(bee.y + bob).toFixed(1)}px) translate(-50%, -50%) scaleX(${bee.left ? -1 : 1}) rotate(${lean.toFixed(1)}deg)`;
+      const lean = Math.max(-20, Math.min(20, bee.vy * 5));
+      // Swings round through its own width instead of flipping like a sticker
+      bee.turn += ((bee.left ? -1 : 1) - bee.turn) * 0.16;
+      const beat = WING_BEAT[(Math.floor(now / 28) + i) % WING_BEAT.length];
+      element.style.backgroundPositionX = `${beat * 50}%`;
+      element.style.transform = `translate(${bee.x.toFixed(1)}px, ${(bee.y + bob).toFixed(1)}px) translate(-50%, -50%) scaleX(${bee.turn.toFixed(2)}) rotate(${lean.toFixed(1)}deg)`;
     });
   }, onScreen);
 
@@ -244,6 +221,10 @@ const Footer = () => {
               <stop offset="0.35" stopColor="#ff9d2e" />
               <stop offset="1" stopColor="#d9480a" />
             </linearGradient>
+            <linearGradient id="footer-drip" x1="0" y1="-5" x2="0" y2="42" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#e8640f" />
+              <stop offset="1" stopColor="#ffb24a" />
+            </linearGradient>
             <linearGradient id="footer-gloss" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0" stopColor="#fff" stopOpacity="0.95" />
               <stop offset="0.45" stopColor="#ffe2a8" stopOpacity="0.35" />
@@ -254,17 +235,30 @@ const Footer = () => {
           {/* The drips hang behind the letters, so they seem to grow out of them */}
           {drips.map(({ x, y, delay, every }) => (
             <g key={x} transform={`translate(${x} ${y})`}>
-              <motion.path
-                d="M-17 -8 C-10 -2 -5 6 -5.5 20 C-7 24 -7.500 27 -7 30 C-6 38 6 38 7 30 C7.500 27 7 24 5.500 20 C5 6 10 -2 17 -8 Z"
-                fill="#ee6c14"
-                initial={{ y: reduceMotion ? 0 : -30 }}
-                animate={flowing ? { y: [-30, 8, -30, -30] } : {}}
-                transition={{ duration: every, delay, times: [0, 0.6, 0.68, 1], repeat: Infinity, ease: "easeInOut" }}
-              />
+              {/* Stretches down from the letter's edge, so it can never show above it */}
+              <motion.g
+                style={{ originX: 0.5, originY: 0 }}
+                initial={{ scaleY: reduceMotion ? 0.8 : 0 }}
+                animate={flowing ? { scaleY: [0, 1, 0.3, 0] } : {}}
+                transition={{ duration: every, delay, times: [0, 0.6, 0.7, 1], repeat: Infinity, ease: "easeInOut" }}
+              >
+                <path
+                  d="M-15 -5 C-8 -2 -4 6 -4 20 C-4.500 26 -7 30 -7 35 A7 7 0 0 0 7 35 C7 30 4.500 26 4 20 C4 6 8 -2 15 -5 Z"
+                  fill="url(#footer-drip)"
+                />
+                <path
+                  d="M-1.500 8 C-1.500 18 -3.500 28 -3.500 34"
+                  fill="none"
+                  stroke="#fff3dc"
+                  strokeOpacity="0.7"
+                  strokeWidth="1.6"
+                  strokeLinecap="round"
+                />
+              </motion.g>
               {flowing && (
                 <motion.path
-                  d="M0 -11 C4 -3 7 0 7 5 A7 7 0 0 1 -7 5 C-7 0 -4 -3 0 -11 Z"
-                  fill="#ff9d2e"
+                  d="M0 -11 C3 -3 6 0 6 5 A6 6 0 0 1 -6 5 C-6 0 -3 -3 0 -11 Z"
+                  fill="#ffa63a"
                   initial={{ y: 38, opacity: 0 }}
                   animate={{ y: [38, 38, 330], opacity: [0, 0, 1, 1] }}
                   transition={{
@@ -350,16 +344,20 @@ const Footer = () => {
       </div>
 
       {!reduceMotion &&
-        [54, 44, 36].map((size, i) => (
+        [104, 82, 62].map((size, i) => (
           <div
             key={size}
             ref={(element) => (beeRefs.current[i] = element)}
             aria-hidden
-            className="pointer-events-none absolute left-0 top-0 z-20"
-            style={{ width: size, transform: "translate(-100px, -100px)" }}
-          >
-            <Bee flying={flowing} />
-          </div>
+            className="pointer-events-none absolute left-0 top-0 z-[5]"
+            style={{
+              width: `min(${size}px, ${size * 0.16}vw)`,
+              aspectRatio: "260 / 254",
+              backgroundImage: `url(${beeFrames})`,
+              backgroundSize: "300% 100%",
+              transform: "translate(-200px, -200px)",
+            }}
+          />
         ))}
     </footer>
   );
