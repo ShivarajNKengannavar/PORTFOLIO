@@ -366,6 +366,13 @@ body {
    ============================================ */
 
 /* Horizontal Scroll Animation */
+/* ParkIt exhibit: the ring that spreads when the car parks */
+@keyframes parkit-ping {
+  from { transform: scale(0.2); opacity: 1; }
+  to { transform: scale(3); opacity: 0; }
+}
+.parkit-ping { animation: parkit-ping 0.9s ease-out both; }
+
 @keyframes scroll {
   0% {
     transform: translateX(0);

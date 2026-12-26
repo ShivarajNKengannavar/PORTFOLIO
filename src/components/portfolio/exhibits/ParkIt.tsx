@@ -1,145 +1,188 @@
-import { motion, useMotionValueEvent, useSpring, useTransform } from "framer-motion";
+import { useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Links, useSize, type ExhibitProps } from "./shared";
+import { BAY, CAR_BODY, CAR_GLASS, LETTERS, MARK } from "@/lib/parkit/mark";
+import ParkItLaunch from "./ParkItLaunch";
+import { Links, useFrames, useSize, type ExhibitProps } from "./shared";
 
 /** Metres of street per screen pixel. */
 const SCALE = 0.9;
 /** ParkIt alerts you once you are this close, in metres. */
 const NEARBY = 50;
-const BLOCK = 150;
+const BLOCK = 170;
+const GREEN = "#2be07f";
+const TAU = Math.PI * 2;
+/** Turn the short way round. */
+const wrap = (a: number) => ((((a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+
+/** The name as it is drawn in the app: the P is a map pin with a car parked in it. */
+const Wordmark = ({ className }: { className: string }) => {
+  let x = 90;
+  return (
+    <svg viewBox="0 -102 416 128" aria-hidden className={className}>
+      <g transform="translate(-13 -104) scale(1.09)">
+        <path d={MARK} fill={GREEN} stroke={GREEN} strokeWidth="4" strokeLinejoin="round" />
+        <circle cx={BAY.x} cy={BAY.y} r={BAY.r} fill="#161d1a" />
+        <g transform={`translate(${BAY.x} ${BAY.y})`}>
+          <path d={CAR_BODY} fill="#fff" />
+          <path d={CAR_GLASS} fill="#161d1a" />
+        </g>
+      </g>
+      {LETTERS.map((letter) => {
+        const at = x;
+        x += letter.w;
+        return <path key={letter.ch} d={letter.d} transform={`translate(${at} 0)`} fill="#fff" />;
+      })}
+    </svg>
+  );
+};
 
 const ParkIt = ({ active }: ExhibitProps) => {
   const stageRef = useRef<HTMLDivElement>(null);
+  const arrowRef = useRef<HTMLDivElement>(null);
+  const carRef = useRef<SVGGElement>(null);
+  const lineRef = useRef<SVGPolylineElement>(null);
   const { width, height } = useSize(stageRef);
+  const reduceMotion = useReducedMotion();
   const wide = width >= 768;
+  const [film, setFilm] = useState(!reduceMotion);
   const [distance, setDistance] = useState(0);
+  const [parked, setParked] = useState<{ x: number; y: number } | null>(null);
 
-  // Where you stand, and where the car is as an offset from you
-  const youX = width * 0.5;
-  const youY = height * (wide ? 0.45 : 0.36);
-  const spring = { stiffness: 60, damping: 13 };
-  const carX = useSpring(0, spring);
-  const carY = useSpring(0, spring);
-  // Turn the short way round instead of spinning past north
-  const heading = useRef(0);
-  const angle = useTransform([carX, carY], ([x, y]: number[]) => {
-    const target = (Math.atan2(x, -y) * 180) / Math.PI;
-    heading.current += ((((target - heading.current) % 360) + 540) % 360) - 180;
-    return heading.current;
-  });
-  const markX = useTransform(carX, (x) => youX + x);
-  const markY = useTransform(carY, (y) => youY + y);
+  const you = { x: width * 0.5, y: height * (wide ? 0.42 : 0.36) };
+  const drive = useRef({ x: 0, y: 0, heading: 0, arrow: 0, goal: null as null | { x: number; y: number }, last: 0, line: "" });
 
-  const measure = () => setDistance(Math.round(Math.hypot(carX.get(), carY.get()) * SCALE));
-  useMotionValueEvent(carX, "change", measure);
-  useMotionValueEvent(carY, "change", measure);
-
-  // Drive off to a corner of the map when the exhibit opens
+  // Drive in from the edge and park up the street
   useEffect(() => {
-    if (!active || !width) return;
-    carX.set(width * (wide ? 0.31 : 0.34));
-    carY.set(-height * (wide ? 0.22 : 0.17));
-  }, [active, width, height, wide, carX, carY]);
+    if (!width || film) return;
+    const d = drive.current;
+    d.goal = { x: width * 0.8, y: height * (wide ? 0.24 : 0.2) };
+    d.heading = 0;
+    [d.x, d.y] = reduceMotion ? [d.goal.x, d.goal.y] : [d.goal.x - 40, height * 0.75];
+    d.line = "";
+    setParked(null);
+  }, [width, height, wide, film, reduceMotion]);
+
+  useFrames((time) => {
+    const d = drive.current;
+    const passed = Math.min(0.04, Math.max(0, (time - d.last) / 1000));
+    d.last = time;
+    if (d.goal) {
+      const dx = d.goal.x - d.x, dy = d.goal.y - d.y, left = Math.hypot(dx, dy);
+      if (left < 5 || reduceMotion) {
+        d.x = d.goal.x;
+        d.y = d.goal.y;
+        setParked(d.goal);
+        d.goal = null;
+      } else {
+        // Steer like a car: turn as you roll, and slow down for the corner and the bay
+        const turn = wrap(Math.atan2(dx, -dy) - d.heading);
+        d.heading += Math.max(-4.6 * passed, Math.min(4.6 * passed, turn));
+        const speed = Math.min(460, 40 + left * 1.9) * Math.max(0.3, Math.cos(turn));
+        d.x += Math.sin(d.heading) * speed * passed;
+        d.y -= Math.cos(d.heading) * speed * passed;
+        d.line += `${d.x.toFixed(1)},${d.y.toFixed(1)} `;
+      }
+    }
+    carRef.current?.setAttribute("transform", `translate(${d.x} ${d.y}) rotate(${(d.heading * 180) / Math.PI}) scale(1.5)`);
+    lineRef.current?.setAttribute("points", d.line);
+    d.arrow += wrap(Math.atan2(d.x - you.x, you.y - d.y) - d.arrow) * Math.min(1, passed * 10 + (reduceMotion ? 1 : 0));
+    if (arrowRef.current) arrowRef.current.style.transform = `rotate(${d.arrow}rad)`;
+    setDistance(Math.round(Math.hypot(d.x - you.x, d.y - you.y) * SCALE));
+  }, active && !film && width > 0);
 
   const park = (e: MouseEvent<HTMLDivElement>) => {
-    if ((e.target as HTMLElement).closest("a, button")) return;
+    if (film || (e.target as HTMLElement).closest("a, button")) return;
     const box = e.currentTarget.getBoundingClientRect();
-    carX.set(e.clientX - box.left - youX);
-    carY.set(e.clientY - box.top - youY);
+    const d = drive.current;
+    d.goal = { x: e.clientX - box.left, y: e.clientY - box.top };
+    d.line = "";
+    setParked(null);
   };
 
   const near = distance <= NEARBY;
-  const arrow = Math.min(width * (wide ? 0.3 : 0.62), height * (wide ? 0.58 : 0.34));
+  const arrow = Math.min(width * (wide ? 0.27 : 0.56), height * (wide ? 0.52 : 0.3));
 
   return (
-    <div ref={stageRef} onClick={park} className="relative h-full w-full overflow-hidden bg-[#06231c] text-white">
-      {/* Night street plan */}
+    <div ref={stageRef} onClick={park} className="relative h-full w-full overflow-hidden bg-[#161d1a] text-white">
+      {/* The streets, seen from above */}
       <svg aria-hidden className="absolute inset-0 h-full w-full">
         <defs>
-          <pattern
-            id="parkit-blocks"
-            width={BLOCK}
-            height={BLOCK}
-            patternUnits="userSpaceOnUse"
-            patternTransform="rotate(-18)"
-          >
-            <rect width={BLOCK} height={BLOCK} fill="#11503e" />
-            <rect x="9" y="9" width={BLOCK * 0.55} height={BLOCK - 18} rx="5" fill="#08291f" />
-            <rect x={BLOCK * 0.55 + 21} y="9" width={BLOCK * 0.45 - 30} height={BLOCK * 0.42} rx="5" fill="#0a3024" />
-            <rect
-              x={BLOCK * 0.55 + 21}
-              y={BLOCK * 0.42 + 21}
-              width={BLOCK * 0.45 - 30}
-              height={BLOCK * 0.58 - 30}
-              rx="5"
-              fill="#08291f"
-            />
+          <pattern id="parkit-blocks" width={BLOCK} height={BLOCK} patternUnits="userSpaceOnUse" patternTransform="rotate(-18)">
+            <rect width={BLOCK} height={BLOCK} fill="#343e3a" />
+            <rect x="17" y="17" width={BLOCK - 34} height={BLOCK - 34} rx="6" fill="#1b2320" stroke="#56635d" strokeWidth="2" />
+            <rect x="29" y="29" width="50" height={BLOCK - 58} rx="3" fill="#242d29" />
+            <rect x="91" y="29" width={BLOCK - 120} height="42" rx="3" fill="#242d29" />
+            <rect x="91" y="83" width={BLOCK - 120} height={BLOCK - 112} rx="3" fill="#20402f" />
+            <path d={`M0 0H${BLOCK}M0 0V${BLOCK}`} stroke="#f4f7f0" strokeWidth="3" strokeDasharray="13 11" opacity="0.6" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#parkit-blocks)" />
-        <motion.line
-          x1={youX}
-          y1={youY}
-          x2={markX}
-          y2={markY}
-          stroke="#3dffa8"
-          strokeWidth="5"
-          strokeDasharray="2 15"
-          strokeLinecap="round"
-        />
-        {/* The 50 metre ring that triggers the alert */}
-        <motion.circle
-          cx={markX}
-          cy={markY}
-          r={NEARBY / SCALE}
-          fill="#3dffa8"
-          fillOpacity={near ? 0.45 : 0.16}
-          stroke="#3dffa8"
-          strokeWidth="2"
-        />
       </svg>
 
       {/* The arrow always points at the car */}
-      <motion.div
+      <div
+        ref={arrowRef}
         aria-hidden
         className="pointer-events-none absolute"
-        style={{ width: arrow, height: arrow, left: youX - arrow / 2, top: youY - arrow / 2, rotate: angle }}
+        style={{ width: arrow, height: arrow, left: you.x - arrow / 2, top: you.y - arrow / 2 }}
       >
         <svg viewBox="0 0 100 100" className="h-full w-full">
-          <path d="M50 4 L86 92 L50 74 Z" fill="#17c97c" />
-          <path d="M50 4 L14 92 L50 74 Z" fill="#7dffc6" />
+          <path d="M50 3 L92 94 L50 75 Z" fill="#17b863" />
+          <path d="M50 3 L8 94 L50 75 Z" fill={GREEN} />
         </svg>
-      </motion.div>
+      </div>
 
-      {/* The car */}
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute left-0 top-0 -ml-6 -mt-6 grid h-12 w-12 place-items-center rounded-xl bg-white text-3xl leading-none text-[#06231c] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
-        style={{ x: markX, y: markY }}
-      >
-        P
-      </motion.div>
+      <svg aria-hidden className="pointer-events-none absolute inset-0 h-full w-full">
+        {parked && (
+          <g transform={`translate(${parked.x} ${parked.y})`}>
+            {/* The 50 metre ring that sets off the alert */}
+            <circle r={NEARBY / SCALE} fill={GREEN} fillOpacity={near ? 0.4 : 0.18} stroke={GREEN} strokeWidth="2.5" />
+            {!reduceMotion && <circle key={`${parked.x}-${parked.y}`} r={NEARBY / SCALE} fill="none" stroke={GREEN} strokeWidth="3" className="parkit-ping" />}
+          </g>
+        )}
+        {/* It paints the road as it drives, like in the opening */}
+        <polyline ref={lineRef} fill="none" stroke="#f4f7f0" strokeWidth="5" strokeLinejoin="round" />
+        <g ref={carRef}>
+          {!parked && <path d="M-8.5 -15L-20 -66H-1.5L-2.5 -15ZM8.5 -15L20 -66H1.5L2.5 -15Z" fill="#fff6d6" opacity="0.28" />}
+          <path d={CAR_BODY} fill="#fff" />
+          <path d={CAR_GLASS} fill="#161d1a" />
+        </g>
+      </svg>
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-4 bg-gradient-to-t from-[#041812] via-[#041812]/85 to-transparent px-6 pb-[72px] pt-24 md:flex-row md:items-end md:justify-between md:px-[4vw]">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col gap-4 bg-gradient-to-t from-[#101614] via-[#101614]/90 to-transparent px-6 pb-[72px] pt-24 md:flex-row md:items-end md:justify-between md:px-[4vw]">
         <div>
-          <h3 className="text-[clamp(3.6rem,10vw,10.5rem)] leading-[0.82] tracking-tight">ParkIt</h3>
+          <h3 className="sr-only">ParkIt</h3>
+          <Wordmark className="w-[min(62vw,430px)]" />
           <p className="mt-3 max-w-[25em] text-lg leading-snug md:text-2xl">
             Never lose your car again, even with no signal. Tap anywhere on the map to park.
           </p>
-          <p className="mt-1 text-base text-[#b5f5d8] md:text-lg">React, TypeScript, Capacitor, Leaflet</p>
+          <p className="mt-1 text-base text-[#a9ecc6] md:text-lg">React, TypeScript, Capacitor, Leaflet</p>
         </div>
         <div className="flex flex-row-reverse items-end justify-between gap-4 md:flex-col md:items-end">
           <p className="text-right">
-            <span className="block text-[clamp(2.6rem,7vw,7rem)] leading-[0.85] text-[#7dffc6]">{distance} m</span>
+            <span className="block text-[clamp(2.6rem,7vw,7rem)] leading-[0.85] text-[#2be07f]">{distance} m</span>
             <span className="mt-2 block text-lg md:text-xl">{near ? "You're nearly there" : "back to your car"}</span>
           </p>
-          <Links
-            name="ParkIt"
-            code="https://gitlab.com/shivarajnkengannavar/parkit"
-            main="bg-[#7dffc6] text-[#06231c] hover:bg-[#5df0b0]"
-          />
+          <div className="flex flex-wrap justify-end gap-3">
+            {!reduceMotion && (
+              <button
+                type="button"
+                onClick={() => setFilm(true)}
+                className="pointer-events-auto hidden h-12 items-center rounded-full border border-white/50 px-5 text-lg transition-colors hover:bg-white/10 md:inline-flex"
+              >
+                Play the opening
+              </button>
+            )}
+            <Links
+              name="ParkIt"
+              code="https://gitlab.com/shivarajnkengannavar/parkit"
+              main="bg-[#2be07f] text-[#0b1f17] hover:bg-[#5df0a0]"
+            />
+          </div>
         </div>
       </div>
+
+      {film && <ParkItLaunch active={active} onDone={() => setFilm(false)} />}
     </div>
   );
 };
