@@ -6,7 +6,7 @@ import HeroSection from "@/components/portfolio/HeroSection";
 import AboutSection from "@/components/portfolio/AboutSection";
 import SkillsSection from "@/components/portfolio/SkillsSection";
 import ProjectsDivider from "@/components/portfolio/ProjectsDivider";
-import ProjectsStack from "@/components/portfolio/ProjectsStack";
+import ProjectsShowcase from "@/components/portfolio/ProjectsShowcase";
 import ExperienceSection from "@/components/portfolio/ExperienceSection";
 import ContactSection from "@/components/portfolio/ContactSection";
 import Footer from "@/components/portfolio/Footer";
@@ -32,7 +32,7 @@ const Index = () => {
         <AboutSection />
         <SkillsSection />
         <ProjectsDivider />
-        <ProjectsStack />
+        <ProjectsShowcase />
         <ExperienceSection />
         <ContactSection />
 
