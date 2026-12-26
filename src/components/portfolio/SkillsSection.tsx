@@ -165,7 +165,7 @@ const SkillsSection = () => {
               type="button"
               aria-pressed={active === group}
               onClick={() => setActive(active === group ? null : group)}
-              className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400 ${
+              className={`rounded-full border px-4 py-2 text-base font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400 ${
                 active === group
                   ? "border-orange-500 bg-orange-500 text-black"
                   : "border-white/20 text-white/80 hover:border-white/50 hover:text-white"
@@ -216,7 +216,7 @@ const SkillsSection = () => {
                       style={{ clipPath: HEX, opacity: "calc(var(--lit, 0) * 0.55)" }}
                     />
                     <span
-                      className={`relative flex h-full flex-col items-center justify-center gap-1.5 px-1 text-center text-[11px] font-medium leading-tight transition-colors duration-300 group-hover:text-black md:gap-3 md:text-sm ${
+                      className={`relative flex h-full flex-col items-center justify-center gap-1.5 px-1 text-center text-[13px] font-medium leading-none transition-colors duration-300 group-hover:text-black md:gap-3 md:text-lg ${
                         on ? "text-black" : "text-white"
                       }`}
                     >

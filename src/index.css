@@ -397,7 +397,7 @@ body {
   :root {
     /* Typography System */
     --font-heading: "Swear-Display-Black-Italic", serif;
-    --font-body: 'Inter', system-ui, sans-serif;
+    --font-body: "Swear-Display-Black-Italic", serif;
     
     /* Cinematic Warm Palette */
     --background: 30 15% 8%;
@@ -532,6 +532,7 @@ body {
 @layer base {
   * {
     @apply border-[hsl(var(--border))];
+    font-family: "Swear-Display-Black-Italic", serif !important;
   }
 
   html {
@@ -540,7 +541,7 @@ body {
 
   body {
     @apply text-foreground antialiased;
-    font-family: var(--font-body);
+    font-family: "Swear-Display-Black-Italic", serif !important;
     background: linear-gradient(
       135deg,
       hsl(30, 15%, 8%) 0%,
