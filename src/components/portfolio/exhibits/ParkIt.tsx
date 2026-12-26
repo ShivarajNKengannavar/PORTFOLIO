@@ -58,7 +58,8 @@ const ParkIt = ({ active }: ExhibitProps) => {
   const [distance, setDistance] = useState(0);
   const [parked, setParked] = useState<{ x: number; y: number } | null>(null);
 
-  const you = { x: width * 0.5, y: height * (wide ? 0.42 : 0.36) };
+  const short = !wide && height < 700;
+  const you = { x: width * 0.5, y: height * (wide ? 0.42 : short ? 0.29 : 0.34) };
   const drive = useRef({ x: 0, y: 0, heading: 0, arrow: 0, goal: null as null | { x: number; y: number }, last: 0, line: "" });
 
   // Drive in from the edge and park up the street
@@ -114,7 +115,7 @@ const ParkIt = ({ active }: ExhibitProps) => {
   };
 
   const near = distance <= NEARBY;
-  const arrow = Math.min(width * (wide ? 0.27 : 0.56), height * (wide ? 0.52 : 0.3));
+  const arrow = Math.min(width * (wide ? 0.27 : 0.56), height * (wide ? 0.52 : short ? 0.2 : 0.28));
 
   return (
     <div ref={stageRef} onClick={park} className="relative h-full w-full overflow-hidden bg-[#0d1411] text-white">
@@ -192,27 +193,29 @@ const ParkIt = ({ active }: ExhibitProps) => {
           </p>
           <p className="mt-1 text-base text-[#a9ecc6] md:text-lg">React, TypeScript, Capacitor, Leaflet</p>
         </div>
-        <div className="flex flex-row-reverse items-end justify-between gap-3 md:flex-col md:items-end">
-          <p className="text-right">
+        <div className="flex flex-wrap items-end gap-3 md:max-w-[640px] md:justify-end">
+          <p className="flex-1 md:basis-full md:pb-1 md:text-right">
             <span className="block text-[clamp(2.6rem,7vw,7rem)] leading-[0.85] text-[#2be07f]">{distance} m</span>
             <span className="mt-2 block whitespace-nowrap text-base md:text-xl">{near ? "You're nearly there" : "back to your car"}</span>
           </p>
-          <div className="flex shrink-0 justify-end gap-2 md:gap-3">
-            {!reduceMotion && (
-              <button
-                type="button"
-                onClick={() => setFilm(true)}
-                aria-label="Play the opening"
-                className="pointer-events-auto inline-flex h-12 w-12 items-center justify-center gap-2 rounded-full border border-white/50 text-lg transition-colors hover:bg-white/10 md:w-auto md:px-5"
-              >
-                <Play aria-hidden className="h-4 w-4 fill-current" />
-                <span className="hidden md:inline">Play the opening</span>
-              </button>
-            )}
+          {!reduceMotion && (
+            <button
+              type="button"
+              onClick={() => setFilm(true)}
+              aria-label="Play the opening"
+              className="pointer-events-auto inline-flex h-12 w-12 items-center justify-center gap-2 rounded-full border border-white/50 text-lg transition-colors hover:bg-white/10 md:w-auto md:px-5"
+            >
+              <Play aria-hidden className="h-4 w-4 fill-current" />
+              <span className="hidden md:inline">Play the opening</span>
+            </button>
+          )}
+          <div className="w-full md:w-auto">
             <Links
               name="ParkIt"
-              code="https://gitlab.com/shivarajnkengannavar/parkit"
+              code="https://github.com/ShivarajNKengannavar/ParkIt"
+              demo="https://shivarajnkengannavar.github.io/ParkIt/?demo"
               main="bg-[#2be07f] text-[#0b1f17] hover:bg-[#5df0a0]"
+              quiet="border border-white/50 text-white hover:bg-white/10"
             />
           </div>
         </div>
