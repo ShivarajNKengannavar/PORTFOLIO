@@ -33,7 +33,7 @@ const exhibits: Exhibit[] = [
   { title: "SIP Autopsy", Scene: SipAutopsy, color: "#ffcc00", light: true },
   { title: "Lakshya", Scene: Lakshya, color: "#002FA7" },
   { title: "Bajrang Fitness", Scene: BajrangFitness, color: "#0d0502", panel: "#8a2c04" },
-  { title: "StegoShield", Scene: StegoShield, color: "#1a0c48" },
+  { title: "StegoShield", Scene: StegoShield, color: "#08041a", panel: "#2c1470" },
   { title: "PyroGuard AI", Scene: PyroGuard, color: "#070506", panel: "#5c1a06" },
   { title: "ParkIt", Scene: ParkIt, color: "#06231c" },
 ];
