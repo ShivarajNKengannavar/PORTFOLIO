@@ -8,13 +8,14 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { Github, Gitlab } from "lucide-react";
-import { useRef, useState, type ComponentType } from "react";
+import { useCallback, useRef, useState, type ComponentType } from "react";
 import BajrangFitness from "./exhibits/BajrangFitness";
 import Lakshya from "./exhibits/Lakshya";
 import ParkIt from "./exhibits/ParkIt";
 import PyroGuard from "./exhibits/PyroGuard";
 import SipAutopsy from "./exhibits/SipAutopsy";
 import StegoShield from "./exhibits/StegoShield";
+import { StoryButton, StoryDialog } from "./ProjectStory";
 import { HEX, useMedia, type ExhibitProps } from "./exhibits/shared";
 
 interface Exhibit {
@@ -22,6 +23,8 @@ interface Exhibit {
   Scene: ComponentType<ExhibitProps>;
   /** Background behind the scene while it sinks away. */
   color: string;
+  /** Background of the story panel, when `color` would not stand out. */
+  panel?: string;
   /** True when the scene is light, so the buttons on top must be dark. */
   light?: boolean;
 }
@@ -31,7 +34,7 @@ const exhibits: Exhibit[] = [
   { title: "Lakshya", Scene: Lakshya, color: "#002FA7" },
   { title: "Bajrang Fitness", Scene: BajrangFitness, color: "#ff5a0a", light: true },
   { title: "StegoShield", Scene: StegoShield, color: "#1a0c48" },
-  { title: "PyroGuard AI", Scene: PyroGuard, color: "#070506" },
+  { title: "PyroGuard AI", Scene: PyroGuard, color: "#070506", panel: "#5c1a06" },
   { title: "ParkIt", Scene: ParkIt, color: "#06231c" },
 ];
 
@@ -91,7 +94,12 @@ const ExhibitLayer = ({ exhibit, index, position, active }: LayerProps) => {
   );
 };
 
-const PinnedShowcase = () => {
+interface ShowcaseProps {
+  /** Opens the story of how an exhibit was built. */
+  onStory: (exhibit: Exhibit) => void;
+}
+
+const PinnedShowcase = ({ onStory }: ShowcaseProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   // Build the scenes shortly before they are needed, and only run them on screen
@@ -130,7 +138,8 @@ const PinnedShowcase = () => {
           </ul>
         )}
 
-        <nav aria-label="Projects" className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2">
+        <div className="absolute inset-x-0 bottom-3 z-10 flex items-center justify-center gap-2 md:gap-5">
+        <nav aria-label="Projects" className="flex">
           {exhibits.map((exhibit, index) => (
             <button
               key={exhibit.title}
@@ -139,7 +148,7 @@ const PinnedShowcase = () => {
               aria-label={`Go to ${exhibit.title}`}
               aria-current={current === index ? "true" : undefined}
               title={exhibit.title}
-              className="grid h-11 w-10 place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
+              className="grid h-11 !min-w-0 w-[clamp(1.8rem,8.4vw,2.5rem)] place-items-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-current"
               style={{ color: exhibits[current].light ? "#15130c" : "#ffffff" }}
             >
               <span
@@ -151,18 +160,27 @@ const PinnedShowcase = () => {
             </button>
           ))}
         </nav>
+        <StoryButton
+          title={exhibits[current].title}
+          light={exhibits[current].light}
+          onClick={() => onStory(exhibits[current])}
+        />
+        </div>
       </div>
     </div>
   );
 };
 
-const PlainExhibit = ({ exhibit }: { exhibit: Exhibit }) => {
+const PlainExhibit = ({ exhibit, onStory }: ShowcaseProps & { exhibit: Exhibit }) => {
   const ref = useRef<HTMLLIElement>(null);
   const active = useInView(ref, { amount: 0.3 });
   const { Scene } = exhibit;
   return (
     <li ref={ref} className="relative h-screen min-h-[760px] overflow-hidden">
       <Scene active={active} />
+      <div className="absolute inset-x-0 bottom-3 flex justify-center">
+        <StoryButton title={exhibit.title} light={exhibit.light} onClick={() => onStory(exhibit)} />
+      </div>
     </li>
   );
 };
@@ -172,6 +190,8 @@ const repoLink =
 
 const ProjectsShowcase = () => {
   const reduceMotion = useReducedMotion();
+  const [story, setStory] = useState<Exhibit | null>(null);
+  const closeStory = useCallback(() => setStory(null), []);
   // Screens too short for a pinned stage (such as a phone on its side) scroll through a plain list
   const tallEnough = useMedia("(min-height: 640px)");
 
@@ -183,7 +203,7 @@ const ProjectsShowcase = () => {
             Featured <span className="aurora-text">Projects</span>
           </h2>
           <p className="mt-5 max-w-[26em] text-xl leading-snug text-white/85 md:text-2xl">
-            Six things I built. Go ahead, touch them.
+            Six things I built. Go ahead, touch them, then see how each one was made.
           </p>
         </div>
       </div>
@@ -191,11 +211,15 @@ const ProjectsShowcase = () => {
       {reduceMotion || !tallEnough ? (
         <ul>
           {exhibits.map((exhibit) => (
-            <PlainExhibit key={exhibit.title} exhibit={exhibit} />
+            <PlainExhibit key={exhibit.title} exhibit={exhibit} onStory={setStory} />
           ))}
         </ul>
       ) : (
-        <PinnedShowcase />
+        <PinnedShowcase onStory={setStory} />
+      )}
+
+      {story && (
+        <StoryDialog title={story.title} color={story.panel ?? story.color} light={story.light} onClose={closeStory} />
       )}
 
       <div className="px-6 pt-12">

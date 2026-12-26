@@ -9,9 +9,12 @@ interface IntroLoaderProps {
 }
 
 const WELCOME_TEXTS = [
-  'Welcome', 'ಸ್ವಾಗತ', 'स्वागत है', 'வரவேற்கிறோம்', 'స్వాಗతం',
-  'ಸ್ವಾಗതം', 'স্বাগতম', 'ગુજરાતી', 'स्वागत आहे', 'ਸੁਆਗਤ ਹੈ',
+  'Welcome', 'ಸ್ವಾಗತ', 'स्वागत है', 'வரவேற்கிறோம்', 'స్వాగతం',
+  'സ്വാഗതം', 'স্বাগতম', 'સ્વાગત છે', 'स्वागत आहे', 'ਸੁਆਗਤ ਹੈ',
 ];
+
+/** Nobody should be stuck here: the page opens by itself after this long. */
+const OPENS_AFTER = 6000;
 
 const randomColors = (count: number) => {
   return new Array(count)
@@ -31,6 +34,8 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
 
   const tubesAppRef = useRef<any>(null);
   const [clicked, setClicked] = useState(false);
+  const finish = useRef(onComplete);
+  finish.current = onComplete;
 
   useEffect(() => {
     if (!sakuraCanvasRef.current || !clicked) return;
@@ -46,6 +51,7 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
       premultipliedAlpha: false
     }) as WebGLRenderingContext;
     if (!gl) return;
+    let running = true;
 
     // --- Shader Definitions ---
     const sakura_point_vsh = 'uniform mat4 uProjection;uniform mat4 uModelview;uniform vec3 uResolution;uniform vec3 uOffset;uniform vec3 uDOF;uniform vec3 uFade;attribute vec3 aPosition;attribute vec3 aEuler;attribute vec2 aMisc;varying vec3 pposition;varying float psize;varying float palpha;varying float pdist;varying vec3 normX;varying vec3 normY;varying vec3 normZ;varying vec3 normal;varying float diffuse;varying float specular;varying float rstop;varying float distancefade;void main(void){vec4 pos=uModelview*vec4(aPosition+uOffset,1.0);gl_Position=uProjection*pos;gl_PointSize=aMisc.x*uProjection[1][1]/-pos.z*uResolution.y*0.5;pposition=pos.xyz;psize=aMisc.x;pdist=length(pos.xyz);palpha=smoothstep(0.0,1.0,(pdist-0.1)/uFade.z);vec3 elrsn=sin(aEuler);vec3 elrcs=cos(aEuler);mat3 rotx=mat3(1.0,0.0,0.0,0.0,elrcs.x,elrsn.x,0.0,-elrsn.x,elrcs.x);mat3 roty=mat3(elrcs.y,0.0,-elrsn.y,0.0,1.0,0.0,elrsn.y,0.0,elrcs.y);mat3 rotz=mat3(elrcs.z,elrsn.z,0.0,-elrsn.z,elrcs.z,0.0,0.0,0.0,1.0);mat3 rotmat=rotx*roty*rotz;normal=rotmat[2];mat3 trrotm=mat3(rotmat[0][0],rotmat[1][0],rotmat[2][0],rotmat[0][1],rotmat[1][1],rotmat[2][1],rotmat[0][2],rotmat[1][2],rotmat[2][2]);normX=trrotm[0];normY=trrotm[1];normZ=trrotm[2];const vec3 lit=vec3(0.6917144638660746,0.6917144638660746,-0.20751433915982237);float tmpdfs=dot(lit,normal);if(tmpdfs<0.0){normal=-normal;tmpdfs=dot(lit,normal);}diffuse=0.4+tmpdfs;vec3 eyev=normalize(-pos.xyz);if(dot(eyev,normal)>0.0){vec3 hv=normalize(eyev+lit);specular=pow(max(dot(hv,normal),0.0),20.0);}else{specular=0.0;}rstop=clamp((abs(pdist-uDOF.x)-uDOF.y)/uDOF.z,0.0,1.0);rstop=pow(rstop,0.5);distancefade=min(1.0,exp((uFade.x-pdist)*0.69315/uFade.y));}';
@@ -191,7 +197,7 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
       gl.bindBuffer(gl.ARRAY_BUFFER, quadBuffer); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 
-      if(clicked) requestAnimationFrame(render);
+      if (running) requestAnimationFrame(render);
     };
 
     const handleResize = () => {
@@ -203,16 +209,19 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
     };
     window.addEventListener('resize', handleResize); handleResize(); 
     if (clicked) render();
-    return () => window.removeEventListener('resize', handleResize);
+    return () => { running = false; window.removeEventListener('resize', handleResize); };
   }, [clicked]);
 
   useEffect(() => {
-    const introAudio = new Audio(asset('/sounds/intro.mp3')); introAudio.volume = 0.15; audioRef.current = introAudio;
-    const glitchAudio = new Audio(asset('/sounds/glitch.mp3')); glitchAudio.volume = 0.3; (window as any).glitchAudio = glitchAudio;
+    const introAudio = new Audio(asset('/sounds/intro.mp3')); introAudio.preload = 'none'; introAudio.volume = 0.15; audioRef.current = introAudio;
+    const glitchAudio = new Audio(asset('/sounds/glitch.mp3')); glitchAudio.preload = 'none'; glitchAudio.volume = 0.3; (window as any).glitchAudio = glitchAudio;
   }, []);
 
   useEffect(() => {
     if (!canvasRef.current) return;
+    // The ribbons follow a mouse and need a large 3D library, so phones and data savers go without
+    const connection = (navigator as any).connection;
+    if (connection?.saveData || !window.matchMedia('(min-width: 768px) and (pointer: fine)').matches) return;
     let disposed = false; let app: any;
     const initTubesCursor = async () => {
       const script = document.createElement('script');
@@ -279,6 +288,14 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
     };
   }, [clicked]);
 
+  useEffect(() => {
+    if (clicked) return;
+    const timer = setTimeout(() => {
+      gsap.to(containerRef.current, { opacity: 0, duration: 0.6, onComplete: () => finish.current?.() });
+    }, OPENS_AFTER);
+    return () => clearTimeout(timer);
+  }, [clicked]);
+
   const handleClick = () => {
     if (clicked) return;
     setClicked(true);
@@ -292,17 +309,17 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
     }
 
     // 1. FIX: Use autoAlpha: 0 to ensure it becomes visibility: hidden after opacity: 0
-    tl.to(buttonRef.current, { autoAlpha: 0, scale: 0.95, duration: 0.6 });
-    if (hintRef.current) tl.to(hintRef.current, { opacity: 0, duration: 0.4 }, "-=0.4");
+    tl.to(buttonRef.current, { autoAlpha: 0, scale: 0.95, duration: 0.35 });
+    if (hintRef.current) tl.to(hintRef.current, { opacity: 0, duration: 0.3 }, "-=0.3");
     
     WELCOME_TEXTS.forEach((text) => {
       tl.set(welcomeRef.current, { textContent: text });
-      tl.fromTo(welcomeRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6 });
-      tl.to(welcomeRef.current, { opacity: 0, y: -10, duration: 0.4, delay: 0.6 });
+      tl.fromTo(welcomeRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.12 });
+      tl.to(welcomeRef.current, { opacity: 0, y: -10, duration: 0.08, delay: 0.14 });
     });
     
-    tl.to([canvasRef.current, sakuraCanvasRef.current], { opacity: 0, duration: 1 });
-    tl.to(containerRef.current, { opacity: 0, duration: 0.8, onComplete: () => { tubesAppRef.current?.dispose?.(); onComplete?.(); } });
+    tl.to([canvasRef.current, sakuraCanvasRef.current], { opacity: 0, duration: 0.5 });
+    tl.to(containerRef.current, { opacity: 0, duration: 0.4, onComplete: () => { tubesAppRef.current?.dispose?.(); onComplete?.(); } });
   };
 
   return (
@@ -327,8 +344,8 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
           SHIVARAJ N KENGANNAVAR
         </button>
         {!clicked && (
-          <p ref={hintRef} className="mt-8 text-white/50 text-xs tracking-widest select-none">
-            CLICK TO ENTER
+          <p ref={hintRef} className="mt-8 text-white/80 text-lg select-none">
+            Tap the name to enter
           </p>
         )}
         <div 
@@ -339,9 +356,9 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
       <button 
         ref={skipRef} 
         onClick={() => onComplete?.()} 
-        className="fixed bottom-8 right-8 px-4 py-2 text-white/50 text-xs font-light tracking-widest border border-white/10 rounded-full backdrop-blur-sm hover:bg-white/5 hover:text-white/60 transition-all duration-500 hover:border-white/20 hover:scale-105 z-[150]"
+        className="fixed bottom-8 right-8 px-5 py-3 text-white/80 text-base border border-white/30 rounded-full backdrop-blur-sm hover:bg-white/5 hover:text-white transition-all duration-500 hover:border-white/60 z-[150]"
       >
-        SKIP INTRO
+        Skip intro
       </button>
     </div>
   );

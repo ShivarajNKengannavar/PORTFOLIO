@@ -1,45 +1,45 @@
-import { useState } from 'react';
-import { MotionConfig } from "framer-motion";
-import Navigation from "@/components/portfolio/Navigation";
+import { lazy, Suspense, useEffect, useState } from "react";
 import IntroLoader from "@/components/portfolio/IntroLoader";
-import HeroSection from "@/components/portfolio/HeroSection";
-import AboutSection from "@/components/portfolio/AboutSection";
-import SkillsSection from "@/components/portfolio/SkillsSection";
-import ProjectsDivider from "@/components/portfolio/ProjectsDivider";
-import ProjectsShowcase from "@/components/portfolio/ProjectsShowcase";
-import ExperienceSection from "@/components/portfolio/ExperienceSection";
-import ContactSection from "@/components/portfolio/ContactSection";
-import Footer from "@/components/portfolio/Footer";
+
+const loadSite = () => import("./Site");
+const Site = lazy(loadSite);
+
+const SEEN = "intro-seen";
+
+/** The intro plays once per browser, and never in front of a link to a section or with reduced motion. */
+const shouldPlayIntro = () => {
+  if (window.location.hash.length > 1) return false;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+  try {
+    return !localStorage.getItem(SEEN);
+  } catch {
+    return true; // storage is blocked, so there is no way to remember
+  }
+};
 
 const Index = () => {
-  const [isLoading, setIsLoading] = useState(true);
+  const [introPlaying, setIntroPlaying] = useState(shouldPlayIntro);
 
-  const handleLoaderComplete = () => {
-    setIsLoading(false);
+  // Fetch the rest of the page while the intro is on screen
+  useEffect(() => {
+    void loadSite();
+  }, []);
+
+  const finishIntro = () => {
+    try {
+      localStorage.setItem(SEEN, "1");
+    } catch {
+      // It will simply play again next time
+    }
+    setIntroPlaying(false);
   };
 
-  if (isLoading) {
-    return <IntroLoader onComplete={handleLoaderComplete} />;
-  }
+  if (introPlaying) return <IntroLoader onComplete={finishIntro} />;
 
   return (
-    <MotionConfig reducedMotion="user">
-    {/* clip, not hidden: hidden would create a scroll container and break sticky sections */}
-    <div className="min-h-screen text-foreground overflow-x-clip bg-[#000000]">
-      <Navigation />
-      <main className="bg-[#000000]">
-        <HeroSection />
-        <AboutSection />
-        <SkillsSection />
-        <ProjectsDivider />
-        <ProjectsShowcase />
-        <ExperienceSection />
-        <ContactSection />
-
-      </main>
-      <Footer />
-    </div>
-    </MotionConfig>
+    <Suspense fallback={<div className="min-h-screen bg-black" />}>
+      <Site />
+    </Suspense>
   );
 };
 
