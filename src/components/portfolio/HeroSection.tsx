@@ -11,8 +11,8 @@ import {
 } from "@/utils/entranceSound";
 import { ArrowDown, Download } from "lucide-react";
 
-const HEADLINE = ["Full-stack", "engineer"];
-const HIGHLIGHT = "engineer";
+const HEADLINE = ["Software", "Developer"];
+const HIGHLIGHT = "Developer";
 
 const facts = [
   { label: "Now", value: "Intern at Exotel" },
@@ -122,11 +122,9 @@ export default function HeroSection() {
           style={{ y: copyY, opacity: copyOpacity, pointerEvents: copyEvents }}
           className="mx-auto w-full max-w-6xl"
         >
-          <p className="text-xl text-orange-300 md:text-2xl">
-            Shivaraj N Kengannavar
-          </p>
-
-          <h1 className="mt-4 max-w-3xl text-[clamp(3.25rem,8vw,7rem)] leading-[0.92] tracking-tight text-white">
+          <h1 className="max-w-3xl text-[clamp(3.25rem,8vw,7rem)] leading-[0.92] tracking-tight text-white">
+            {/* The name is already on screen in the header; this is for search engines and screen readers */}
+            <span className="sr-only">Shivaraj N Kengannavar, </span>
             {HEADLINE.map((word, i) => (
               <span key={word}>
                 <motion.span

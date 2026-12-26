@@ -32,7 +32,7 @@ interface Exhibit {
 const exhibits: Exhibit[] = [
   { title: "SIP Autopsy", Scene: SipAutopsy, color: "#ffcc00", light: true },
   { title: "Lakshya", Scene: Lakshya, color: "#002FA7" },
-  { title: "Bajrang Fitness", Scene: BajrangFitness, color: "#ff5a0a", light: true },
+  { title: "Bajrang Fitness", Scene: BajrangFitness, color: "#0d0502", panel: "#8a2c04" },
   { title: "StegoShield", Scene: StegoShield, color: "#1a0c48" },
   { title: "PyroGuard AI", Scene: PyroGuard, color: "#070506", panel: "#5c1a06" },
   { title: "ParkIt", Scene: ParkIt, color: "#06231c" },
@@ -173,11 +173,12 @@ const PinnedShowcase = ({ onStory }: ShowcaseProps) => {
 
 const PlainExhibit = ({ exhibit, onStory }: ShowcaseProps & { exhibit: Exhibit }) => {
   const ref = useRef<HTMLLIElement>(null);
+  const near = useInView(ref, { margin: "100% 0px", once: true });
   const active = useInView(ref, { amount: 0.3 });
   const { Scene } = exhibit;
   return (
     <li ref={ref} className="relative h-screen min-h-[760px] overflow-hidden">
-      <Scene active={active} />
+      {near && <Scene active={active} />}
       <div className="absolute inset-x-0 bottom-3 flex justify-center">
         <StoryButton title={exhibit.title} light={exhibit.light} onClick={() => onStory(exhibit)} />
       </div>
