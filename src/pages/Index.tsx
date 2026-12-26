@@ -1,17 +1,13 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import IntroLoader from "@/components/portfolio/IntroLoader";
+import { intro } from "@/lib/intro";
 
 const loadSite = () => import("./Site");
 const Site = lazy(loadSite);
 
-/** Reset by every page load, so the intro plays on each visit but not when coming back from the credits. */
-let played = false;
-
-/** Skipped only for a link straight to a section, or when the visitor has asked for reduced motion. */
+/** Plays on every page load, whatever the address; skipped only when the visitor has asked for reduced motion. */
 const shouldPlayIntro = () =>
-  !played &&
-  window.location.hash.length <= 1 &&
-  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  !intro.played && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const Index = () => {
   const [introPlaying, setIntroPlaying] = useState(shouldPlayIntro);
@@ -22,7 +18,7 @@ const Index = () => {
   }, []);
 
   const finishIntro = () => {
-    played = true;
+    intro.played = true;
     setIntroPlaying(false);
   };
 

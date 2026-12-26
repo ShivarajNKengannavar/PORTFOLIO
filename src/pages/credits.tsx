@@ -1,3 +1,4 @@
+import { intro } from "@/lib/intro";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Pause, Play, X } from "lucide-react";
@@ -62,6 +63,10 @@ export default function CreditsPage() {
     () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   );
   const [line, setLine] = useState(-1);
+
+  useEffect(() => {
+    intro.played = true;
+  }, []);
 
   const leave = useCallback(() => navigate("/#contact"), [navigate]);
 

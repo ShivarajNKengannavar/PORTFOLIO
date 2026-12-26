@@ -15,10 +15,20 @@ import Footer from "@/components/portfolio/Footer";
 const Site = () => {
   // Links such as /PORTFOLIO/#projects: the section did not exist yet when the browser looked for it
   useEffect(() => {
+    // The section name leaves the address once it has done its job, so a refresh starts from the top
+    const tidy = () =>
+      window.location.hash &&
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
     const target = document.getElementById(window.location.hash.slice(1));
-    if (!target) return;
-    const frame = requestAnimationFrame(() => target.scrollIntoView());
-    return () => cancelAnimationFrame(frame);
+    const frame = requestAnimationFrame(() => {
+      target?.scrollIntoView();
+      tidy();
+    });
+    window.addEventListener("hashchange", tidy);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", tidy);
+    };
   }, []);
 
   return (
