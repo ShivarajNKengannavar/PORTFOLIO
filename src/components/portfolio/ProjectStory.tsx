@@ -39,7 +39,7 @@ const stories: Record<string, Story> = {
     problem: "Encryption hides what a message says. It does not hide that there is a message.",
     hard: "Making the picture carry everything needed to open it. The message is locked with AES-256, that key is locked with RSA, and both go into the lowest bits of the pixels. The result is saved as PNG, because JPEG compression would destroy it.",
     result:
-      "It hides and recovers files in both images and audio, behind a web app with user accounts.",
+      "It works across images, audio, video and text, with tests that check every byte comes back.",
     code: "https://github.com/ShivarajNKengannavar/StegoShield/blob/main/backend/stego_image.py",
   },
   "PyroGuard AI": {

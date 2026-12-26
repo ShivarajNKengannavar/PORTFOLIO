@@ -172,8 +172,8 @@ const StegoShield = ({ active }: ExhibitProps) => {
         <div>
           <h3 className="text-[clamp(3rem,7.6vw,8rem)] leading-[0.85] tracking-tight">StegoShield</h3>
           <p className="mt-3 max-w-[31em] text-lg leading-snug text-[#e6dbff] md:text-xl">
-            This picture is hiding words in its pixels right now. The full app hides files in
-            images and audio, locked with AES-256.
+            This picture is hiding words in its pixels right now. The full app does it in images, audio, video and
+            text, locked with AES-256.
           </p>
           <p className="mt-1 text-base text-[#cdb9f7] md:text-lg">Python, Flask, React</p>
         </div>
