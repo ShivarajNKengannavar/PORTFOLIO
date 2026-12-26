@@ -13,9 +13,6 @@ const WELCOME_TEXTS = [
   'സ്വാഗതം', 'স্বাগতম', 'સ્વાગત છે', 'स्वागत आहे', 'ਸੁਆਗਤ ਹੈ',
 ];
 
-/** Nobody should be stuck here: the page opens by itself after this long. */
-const OPENS_AFTER = 6000;
-
 const randomColors = (count: number) => {
   return new Array(count)
     .fill(0)
@@ -34,8 +31,6 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
 
   const tubesAppRef = useRef<any>(null);
   const [clicked, setClicked] = useState(false);
-  const finish = useRef(onComplete);
-  finish.current = onComplete;
 
   useEffect(() => {
     if (!sakuraCanvasRef.current || !clicked) return;
@@ -288,14 +283,6 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
     };
   }, [clicked]);
 
-  useEffect(() => {
-    if (clicked) return;
-    const timer = setTimeout(() => {
-      gsap.to(containerRef.current, { opacity: 0, duration: 0.6, onComplete: () => finish.current?.() });
-    }, OPENS_AFTER);
-    return () => clearTimeout(timer);
-  }, [clicked]);
-
   const handleClick = () => {
     if (clicked) return;
     setClicked(true);
@@ -309,17 +296,17 @@ const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
     }
 
     // 1. FIX: Use autoAlpha: 0 to ensure it becomes visibility: hidden after opacity: 0
-    tl.to(buttonRef.current, { autoAlpha: 0, scale: 0.95, duration: 0.35 });
-    if (hintRef.current) tl.to(hintRef.current, { opacity: 0, duration: 0.3 }, "-=0.3");
+    tl.to(buttonRef.current, { autoAlpha: 0, scale: 0.95, duration: 0.6 });
+    if (hintRef.current) tl.to(hintRef.current, { opacity: 0, duration: 0.4 }, "-=0.4");
     
     WELCOME_TEXTS.forEach((text) => {
       tl.set(welcomeRef.current, { textContent: text });
-      tl.fromTo(welcomeRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.12 });
-      tl.to(welcomeRef.current, { opacity: 0, y: -10, duration: 0.08, delay: 0.14 });
+      tl.fromTo(welcomeRef.current, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.6 });
+      tl.to(welcomeRef.current, { opacity: 0, y: -10, duration: 0.4, delay: 0.6 });
     });
     
-    tl.to([canvasRef.current, sakuraCanvasRef.current], { opacity: 0, duration: 0.5 });
-    tl.to(containerRef.current, { opacity: 0, duration: 0.4, onComplete: () => { tubesAppRef.current?.dispose?.(); onComplete?.(); } });
+    tl.to([canvasRef.current, sakuraCanvasRef.current], { opacity: 0, duration: 1 });
+    tl.to(containerRef.current, { opacity: 0, duration: 0.8, onComplete: () => { tubesAppRef.current?.dispose?.(); onComplete?.(); } });
   };
 
   return (

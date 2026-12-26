@@ -4,18 +4,14 @@ import IntroLoader from "@/components/portfolio/IntroLoader";
 const loadSite = () => import("./Site");
 const Site = lazy(loadSite);
 
-const SEEN = "intro-seen";
+/** Reset by every page load, so the intro plays on each visit but not when coming back from the credits. */
+let played = false;
 
-/** The intro plays once per browser, and never in front of a link to a section or with reduced motion. */
-const shouldPlayIntro = () => {
-  if (window.location.hash.length > 1) return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    return !localStorage.getItem(SEEN);
-  } catch {
-    return true; // storage is blocked, so there is no way to remember
-  }
-};
+/** Skipped only for a link straight to a section, or when the visitor has asked for reduced motion. */
+const shouldPlayIntro = () =>
+  !played &&
+  window.location.hash.length <= 1 &&
+  !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const Index = () => {
   const [introPlaying, setIntroPlaying] = useState(shouldPlayIntro);
@@ -26,11 +22,7 @@ const Index = () => {
   }, []);
 
   const finishIntro = () => {
-    try {
-      localStorage.setItem(SEEN, "1");
-    } catch {
-      // It will simply play again next time
-    }
+    played = true;
     setIntroPlaying(false);
   };
 

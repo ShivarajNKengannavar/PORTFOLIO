@@ -3,8 +3,9 @@ import { useScroll } from "framer-motion";
 
 export default function GlobalCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
-  const mouse = useRef({ x: 0, y: 0 });
-  const target = useRef({ x: 0, y: 0 });
+  // Starts off screen, so nothing shows until the mouse moves
+  const mouse = useRef({ x: -100, y: -100 });
+  const target = useRef({ x: -100, y: -100 });
 
   // scroll velocity → cursor scale
   const { scrollY } = useScroll();

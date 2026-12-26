@@ -3,6 +3,9 @@ import { useMemo, useRef } from "react";
 import { HEX, useMedia, useSize } from "./exhibits/shared";
 
 interface Milestone {
+  /** Shown when the whole path is in view and there is no room for more. */
+  short: string;
+  year: number;
   title: string;
   org: string;
   period: string;
@@ -15,14 +18,18 @@ interface Milestone {
 
 const milestones: Milestone[] = [
   {
-    title: "Intern at Exotel",
+    short: "CMR",
+    year: 2022,
+    title: "CMR University",
     org: "Bengaluru",
-    period: "Aug 2026 – Present",
-    desc: "Tracing API and integration failures through the logs to their root cause.",
-    fact: "Now",
-    factLabel: "finding out why things break",
+    period: "2022 – 2026",
+    desc: "Where it started. B.Tech in Computer Science and Engineering.",
+    fact: "8.84",
+    factLabel: "CGPA out of 10",
   },
   {
+    short: "Mentor",
+    year: 2024,
     title: "Freelance Mentor",
     org: "Independent",
     period: "2024 – Present",
@@ -31,15 +38,18 @@ const milestones: Milestone[] = [
     factLabel: "students mentored",
   },
   {
-    title: "Full Stack Intern",
-    org: "SHLR TECHNOSOFT Priv Ltd",
-    period: "Mar – May 2026",
-    desc: "One is live with real users. The other three are scheduled for launch.",
-    fact: "4",
-    factLabel: "SaaS apps engineered",
-    tags: "Node.js, Angular, Redis, Brevo",
+    short: "Oracle",
+    year: 2025,
+    title: "OCI Certified",
+    org: "Oracle Cloud",
+    period: "2025",
+    desc: "Certified in Oracle Cloud Infrastructure, Generative AI foundations.",
+    fact: "OCI",
+    factLabel: "Gen AI certified",
   },
   {
+    short: "Besant",
+    year: 2025,
     title: "Java Intern",
     org: "Besant Technologies",
     period: "2025",
@@ -49,22 +59,36 @@ const milestones: Milestone[] = [
     tags: "Java, MySQL",
   },
   {
-    title: "OCI Certified",
-    org: "Oracle Cloud",
-    period: "2025",
-    desc: "Certified in Oracle Cloud Infrastructure, Generative AI foundations.",
-    fact: "OCI",
-    factLabel: "Gen AI certified",
+    short: "SHLR",
+    year: 2026,
+    title: "Full Stack Intern",
+    org: "SHLR Technosoft",
+    period: "Mar – May 2026",
+    desc: "One is live with real users. The other three are scheduled for launch.",
+    fact: "4",
+    factLabel: "SaaS apps engineered",
+    tags: "Node.js, Angular, Redis, Brevo",
+  },
+  {
+    short: "Exotel",
+    year: 2026,
+    title: "Intern at Exotel",
+    org: "Bengaluru",
+    period: "Aug 2026 – Present",
+    desc: "Tracing API and integration failures through the logs to their root cause.",
+    fact: "Now",
+    factLabel: "finding out why things break",
   },
 ];
 
-const LAST = milestones.length - 1;
+/** The empty cell after the last milestone. */
+const LAST = milestones.length;
 /** Share of each leg the camera rests on a cell before moving on. */
 const REST = 0.4;
 /** Steps after the last cell: rest, pull back, hold the full view. */
 const FINALE = 1.5;
 const STEPS = LAST + FINALE;
-const STEP_VH = 95;
+const STEP_VH = 80;
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 const ease = (t: number) => t * t * (3 - 2 * t);
@@ -87,9 +111,11 @@ const buildWorld = (width: number, height: number) => {
   const header = 76;
   const cellW = Math.min(width * (wide ? 0.5 : 0.94), (height - header - 40) * 0.866);
   const cellH = cellW / 0.866;
-  const layout = wide
-    ? [[0, 0], [1.55, 0.62], [3.1, -0.05], [4.65, 0.55], [6.2, -0.05]]
-    : [[0, 0], [0.75, 1.35], [-0.1, 2.7], [0.65, 4.05], [-0.1, 5.4]];
+  // A tight zigzag: neighbours stay out of the way, and the whole path still reads when seen at once
+  const [across, down] = wide ? [1.12, 0.92] : [1.02, 0.8];
+  const layout = Array.from({ length: LAST + 1 }, (_, i) =>
+    wide ? [i * across, (i % 2) * down] : [(i % 2) * across, i * down],
+  );
   const cells: Point[] = layout.map(([x, y]) => ({ x: x * cellW, y: y * cellH }));
 
   // One cubic curve per leg; the same control points drive the camera
@@ -164,8 +190,12 @@ const StreamLeg = ({ world, index, step }: PartProps) => {
 const HoneyCell = ({ world, index, step }: PartProps) => {
   const milestone = milestones[index];
   const { cellW, cellH, cells, wide } = world;
-  const fill = useTransform(step, [index - 0.12, index + 0.2], [0, 1]);
+  const fill = useTransform(step, [index - 0.34, index - 0.04], [0, 1]);
   const level = useTransform(fill, [0, 1], ["100%", "-24%"]);
+  // The surface of the honey turns as you scroll
+  const turn = useTransform(step, (s) => (s - index) * 140);
+  const detail = useTransform(step, (s) => 1 - clamp(pulledBack(s) * 2.5));
+  const label = useTransform(step, (s) => clamp(pulledBack(s) * 2.5 - 1.5));
   const color = useTransform(fill, [0.45, 0.62], ["#ffffff", "#1a0d02"]);
 
   return (
@@ -184,16 +214,14 @@ const HoneyCell = ({ world, index, step }: PartProps) => {
             {/* A slowly turning rounded block gives the honey its moving surface */}
             <motion.div
               className="absolute left-1/2 top-0 aspect-square w-[260%] rounded-[43%] bg-gradient-to-br from-[#ffc24d] via-[#ff9d22] to-[#f97316]"
-              style={{ x: "-50%" }}
-              animate={{ rotate: 360 }}
-              transition={{ duration: 16, repeat: Infinity, ease: "linear" }}
+              style={{ x: "-50%", rotate: turn }}
             />
           </motion.div>
         </div>
       </div>
       <motion.div
         className="relative flex h-full flex-col items-center justify-center text-center"
-        style={{ color, fontSize: cellW * (wide ? 0.036 : 0.046), padding: `0 ${cellW * 0.1}px` }}
+        style={{ color, opacity: detail, fontSize: cellW * (wide ? 0.036 : 0.046), padding: `0 ${cellW * 0.1}px` }}
       >
         <p className="text-[1.1em] leading-tight">{milestone.period}</p>
         <p className="text-[6.6em] leading-[0.95] max-md:text-[4.6em]">{milestone.fact}</p>
@@ -205,7 +233,98 @@ const HoneyCell = ({ world, index, step }: PartProps) => {
         <p className="mt-[0.6em] max-w-[23em] text-[1em] leading-snug">{milestone.desc}</p>
         {milestone.tags && <p className="mt-[0.5em] text-[0.95em] leading-tight">{milestone.tags}</p>}
       </motion.div>
+      <motion.div
+        aria-hidden
+        className="absolute inset-0 flex flex-col items-center justify-center text-center text-[#1a0d02]"
+        style={{ opacity: label, fontSize: cellW * 0.1 }}
+      >
+        <p className="text-[1.3em] leading-none">{milestone.year}</p>
+        <p className="mt-[0.2em] text-[2.1em] leading-none tracking-tight">{milestone.short}</p>
+      </motion.div>
     </li>
+  );
+};
+
+/** The path does not end at the last job: one cell is still empty. */
+const NextCell = ({ world, step }: Omit<PartProps, "index">) => {
+  const { cellW, cellH, cells, wide } = world;
+  const level = useTransform(step, [LAST - 0.3, LAST], ["100%", "72%"]);
+  const detail = useTransform(step, (s) => 1 - clamp(pulledBack(s) * 2.5));
+  const label = useTransform(step, (s) => clamp(pulledBack(s) * 2.5 - 1.5));
+  const detailEvents = useTransform(detail, (o) => (o > 0.5 ? "auto" : "none"));
+  const labelVisible = useTransform(label, (o) => (o > 0.5 ? "visible" : "hidden"));
+  const turn = useTransform(step, (s) => (s - LAST) * 140);
+  return (
+    <li
+      className="absolute"
+      style={{ width: cellW, height: cellH, left: cells[LAST].x - cellW / 2, top: cells[LAST].y - cellH / 2 }}
+    >
+      <div aria-hidden className="absolute inset-0 bg-[#ff9d22]" style={{ clipPath: HEX }}>
+        <div className="absolute inset-[5px] overflow-hidden bg-[#150d07]" style={{ clipPath: HEX }}>
+          <motion.div className="absolute inset-0" style={{ y: level }}>
+            <motion.div
+              className="absolute left-1/2 top-0 aspect-square w-[260%] rounded-[43%] bg-gradient-to-br from-[#ffc24d] via-[#ff9d22] to-[#f97316]"
+              style={{ x: "-50%", rotate: turn }}
+            />
+          </motion.div>
+        </div>
+      </div>
+      <motion.div
+        className="relative flex h-full flex-col items-center justify-center pb-[12%] text-center"
+        style={{ opacity: detail, pointerEvents: detailEvents, fontSize: cellW * (wide ? 0.036 : 0.046) }}
+      >
+        <h3 className="text-[5.4em] leading-[0.95] tracking-tight max-md:text-[4.6em]">Next</h3>
+        <p className="mt-[0.2em] text-[1.9em] leading-tight text-orange-200">This one is empty</p>
+        <a
+          href="#contact"
+          className="mt-[0.9em] rounded-full bg-orange-500 px-[1.3em] py-[0.5em] text-[1.6em] leading-tight text-black transition-colors hover:bg-orange-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400"
+        >
+          Fill it with me
+        </a>
+      </motion.div>
+      <motion.a
+        href="#contact"
+        className="absolute inset-0 flex flex-col items-center justify-center pb-[10%] text-center text-white"
+        style={{ opacity: label, visibility: labelVisible, fontSize: cellW * 0.1 }}
+      >
+        <span className="text-[2.1em] leading-none tracking-tight">Next</span>
+        <span className="mt-[0.2em] text-[1.25em] leading-none text-orange-300">Talk to me</span>
+      </motion.a>
+    </li>
+  );
+};
+
+/** The year, split around the cell on wide screens and under it on phones. The last digit rolls over. */
+const YearCounter = ({ step }: { step: MotionValue<number> }) => {
+  const years = milestones.map((m) => m.year);
+  const roll = useTransform(step, (s) => {
+    const at = Math.min(travelled(s), years.length - 1);
+    const from = Math.floor(at);
+    const to = Math.min(from + 1, years.length - 1);
+    return years[from] + (years[to] - years[from]) * ease(clamp((at - from - 0.25) / 0.5));
+  });
+  const y = useTransform(roll, (value) => `${-(value - 2022)}em`);
+  const opacity = useTransform(step, (s) => 1 - clamp((s - LAST + 0.9) / 0.4));
+  return (
+    <motion.div
+      aria-hidden
+      style={{ opacity }}
+      className="absolute inset-x-0 bottom-3 flex justify-center text-[44vw] leading-none text-[#6b3a10] md:inset-y-0 md:items-center md:justify-between md:px-[2vw] md:pt-[76px] md:text-[17vw]"
+    >
+      <span>20</span>
+      <span className="flex">
+        2
+        <span className="block h-[1em] overflow-hidden pr-[0.12em]">
+          <motion.span className="block" style={{ y }}>
+            {[2, 3, 4, 5, 6].map((digit) => (
+              <span key={digit} className="block h-[1em]">
+                {digit}
+              </span>
+            ))}
+          </motion.span>
+        </span>
+      </span>
+    </motion.div>
   );
 };
 
@@ -240,6 +359,7 @@ const JourneyFilm = () => {
   return (
     <div ref={trackRef} className="relative" style={{ height: `calc(100vh + ${STEPS * STEP_VH}vh)` }}>
       <div ref={stageRef} data-stage className="sticky top-0 h-screen overflow-hidden">
+        <YearCounter step={step} />
         <motion.div
           className="absolute left-0 top-0 h-0 w-0 will-change-transform"
           style={{ x, y, scale, transformOrigin: "0 0" }}
@@ -265,7 +385,7 @@ const JourneyFilm = () => {
             <rect
               x={-cellW * 2}
               y={-cellH * 2}
-              width={cellW * 11}
+              width={cellW * 12}
               height={cellH * 10}
               fill="url(#journey-comb)"
             />
@@ -282,6 +402,7 @@ const JourneyFilm = () => {
             {milestones.map((milestone, i) => (
               <HoneyCell key={milestone.title} world={world} index={i} step={step} />
             ))}
+            <NextCell world={world} step={step} />
           </ol>
         </motion.div>
       </div>

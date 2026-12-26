@@ -11,8 +11,8 @@ import {
 } from "@/utils/entranceSound";
 import { ArrowDown, Download } from "lucide-react";
 
-const HEADLINE = ["Full-stack", "engineer", "who", "builds", "things", "and", "finds", "out", "why", "they", "break"];
-const HIGHLIGHT = "break";
+const HEADLINE = ["Full-stack", "engineer"];
+const HIGHLIGHT = "engineer";
 
 const facts = [
   { label: "Now", value: "Intern at Exotel" },
@@ -126,7 +126,7 @@ export default function HeroSection() {
             Shivaraj N Kengannavar
           </p>
 
-          <h1 className="mt-4 max-w-3xl text-[clamp(2.5rem,5.4vw,4.75rem)] leading-[0.98] tracking-tight text-white">
+          <h1 className="mt-4 max-w-3xl text-[clamp(3.25rem,8vw,7rem)] leading-[0.92] tracking-tight text-white">
             {HEADLINE.map((word, i) => (
               <span key={word}>
                 <motion.span
