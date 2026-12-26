@@ -15,6 +15,14 @@ interface Milestone {
 
 const milestones: Milestone[] = [
   {
+    title: "Intern at Exotel",
+    org: "Bengaluru",
+    period: "Aug 2026 – Present",
+    desc: "Tracing API and integration failures through the logs to their root cause.",
+    fact: "Now",
+    factLabel: "finding out why things break",
+  },
+  {
     title: "Freelance Mentor",
     org: "Independent",
     period: "2024 – Present",
@@ -80,8 +88,8 @@ const buildWorld = (width: number, height: number) => {
   const cellW = Math.min(width * (wide ? 0.5 : 0.94), (height - header - 40) * 0.866);
   const cellH = cellW / 0.866;
   const layout = wide
-    ? [[0, 0], [1.55, 0.62], [3.1, -0.05], [4.65, 0.55]]
-    : [[0, 0], [0.75, 1.35], [-0.1, 2.7], [0.65, 4.05]];
+    ? [[0, 0], [1.55, 0.62], [3.1, -0.05], [4.65, 0.55], [6.2, -0.05]]
+    : [[0, 0], [0.75, 1.35], [-0.1, 2.7], [0.65, 4.05], [-0.1, 5.4]];
   const cells: Point[] = layout.map(([x, y]) => ({ x: x * cellW, y: y * cellH }));
 
   // One cubic curve per leg; the same control points drive the camera
@@ -257,8 +265,8 @@ const JourneyFilm = () => {
             <rect
               x={-cellW * 2}
               y={-cellH * 2}
-              width={cellW * 9}
-              height={cellH * 8.5}
+              width={cellW * 11}
+              height={cellH * 10}
               fill="url(#journey-comb)"
             />
             <path

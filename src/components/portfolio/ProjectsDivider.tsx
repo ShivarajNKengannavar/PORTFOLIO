@@ -57,21 +57,22 @@ export default function ProjectsDivider() {
       <div className="absolute inset-0 z-0 opacity-60">
         <img
           src={asset("/textures/grain.avif")}
-          alt="texture"
+          alt=""
+          loading="lazy"
           className="w-full h-full object-cover"
           draggable={false}
         />
       </div>
 
       <div className="relative z-10 w-full overflow-visible">
-        <h1
+        <p
           ref={textRef}
           className="flex whitespace-nowrap font-serif text-white text-[12vw] leading-none tracking-tighter italic font-bold gap-[2vw]"
         >
           {words.map((word, i) => (
             <span key={i}>{word}</span>
           ))}
-        </h1>
+        </p>
       </div>
     </section>
   );

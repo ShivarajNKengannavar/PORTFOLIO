@@ -1,6 +1,7 @@
 import { asset } from "@/lib/asset";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
+import introPoster from "@/assets/video/hero-poster.webp";
 import introVideo from "@/assets/video/hero-bg.webm";
 import loopVideo from "@/assets/video/hero_bg.webm";
 import { useSoundEffects } from "@/hooks/useSoundEffects";
@@ -10,7 +11,14 @@ import {
 } from "@/utils/entranceSound";
 import { ArrowDown, Download } from "lucide-react";
 
-const HEADLINE = ["Full-stack", "developer", "building", "AI-powered", "web", "apps"];
+const HEADLINE = ["Full-stack", "engineer", "who", "builds", "things", "and", "finds", "out", "why", "they", "break"];
+const HIGHLIGHT = "break";
+
+const facts = [
+  { label: "Now", value: "Intern at Exotel" },
+  { label: "Based in", value: "Bengaluru" },
+  { label: "Open to", value: "Full-time software roles" },
+];
 
 export default function HeroSection() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -27,6 +35,8 @@ export default function HeroSection() {
   const copyOpacity = useTransform(scrollYProgress, [0.1, 0.45], [1, 0]);
   const copyEvents = useTransform(copyOpacity, (o) => (o < 0.2 ? "none" : "auto"));
   const [showIntro, setShowIntro] = useState(true);
+  // The second film waits for the first, so the two do not fight over a slow connection
+  const [introReady, setIntroReady] = useState(false);
   const introVideoRef = useRef<HTMLVideoElement>(null);
   const loopVideoRef = useRef<HTMLVideoElement>(null);
 
@@ -49,8 +59,6 @@ export default function HeroSection() {
     } catch {}
 
     introVid.play().catch(() => {});
-    loopVid.play().catch(() => {});
-    loopVid.pause();
 
     const handleIntroEnd = () => {
       setShowIntro(false);
@@ -81,6 +89,8 @@ export default function HeroSection() {
           muted
           playsInline
           preload="auto"
+          poster={introPoster}
+          onCanPlayThrough={() => setIntroReady(true)}
           className="absolute inset-0 w-full h-full object-contain opacity-90"
           animate={{ opacity: showIntro ? 1 : 0 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
@@ -91,11 +101,10 @@ export default function HeroSection() {
         {/* Loop video */}
         <motion.video
           ref={loopVideoRef}
-          autoPlay
           muted
           loop
           playsInline
-          preload="auto"
+          preload={introReady ? "auto" : "none"}
           className="absolute inset-0 w-full h-full object-contain opacity-90"
           animate={{ opacity: showIntro ? 0 : 1 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
@@ -113,18 +122,18 @@ export default function HeroSection() {
           style={{ y: copyY, opacity: copyOpacity, pointerEvents: copyEvents }}
           className="mx-auto w-full max-w-6xl"
         >
-          <p className="text-sm font-medium text-orange-300 md:text-base">
-            Shivaraj N Kengannavar, Bengaluru
+          <p className="text-xl text-orange-300 md:text-2xl">
+            Shivaraj N Kengannavar
           </p>
 
-          <h1 className="mt-4 max-w-3xl text-[clamp(2.75rem,6vw,5.25rem)] leading-[0.98] tracking-tight text-white">
+          <h1 className="mt-4 max-w-3xl text-[clamp(2.5rem,5.4vw,4.75rem)] leading-[0.98] tracking-tight text-white">
             {HEADLINE.map((word, i) => (
               <span key={word}>
                 <motion.span
-                  className={`inline-block origin-bottom-left ${word === "AI-powered" ? "text-orange-400" : ""}`}
+                  className={`inline-block origin-bottom-left ${word === HIGHLIGHT ? "text-orange-400" : ""}`}
                   initial={{ opacity: 0, y: "0.7em", rotate: 8 }}
                   animate={{ opacity: 1, y: 0, rotate: 0 }}
-                  transition={{ duration: 0.8, delay: 0.15 + i * 0.09, ease: [0.16, 1, 0.3, 1] }}
+                  transition={{ duration: 0.8, delay: 0.1 + i * 0.05, ease: [0.16, 1, 0.3, 1] }}
                 >
                   {word}
                 </motion.span>{" "}
@@ -132,12 +141,11 @@ export default function HeroSection() {
             ))}
           </h1>
 
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
-            I take ideas from a rough sketch to something real, across React,
-            Node.js and Python. Oracle Cloud certified, B.Tech CSE 2026.
+          <p className="mt-5 max-w-xl text-lg leading-snug text-white/85 md:text-xl">
+            Java, Node.js, Angular and React. Oracle Cloud certified.
           </p>
 
-          <div className="mt-9 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3">
             <a
               href="#projects"
               onMouseEnter={playHoverSound}
@@ -148,20 +156,29 @@ export default function HeroSection() {
                   ?.scrollIntoView({ behavior: "smooth" });
                 playClickSound();
               }}
-              className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 bg-orange-500 text-black hover:bg-orange-400"
+              className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 bg-orange-500 text-black hover:bg-orange-400"
             >
-              View projects <ArrowDown size={18} aria-hidden />
+              See my work <ArrowDown size={18} aria-hidden />
             </a>
             <a
               href={asset("/Shivaraj_N_Kengannavar_Resume.pdf")}
               download
               onMouseEnter={playHoverSound}
               onClick={playSuccessSound}
-              className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 border border-white/25 text-white hover:border-white/60 hover:bg-white/5"
+              className="inline-flex h-12 items-center gap-2 rounded-full px-6 text-lg transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-400 border border-white/25 text-white hover:border-white/60 hover:bg-white/5"
             >
               Resume <Download size={18} aria-hidden />
             </a>
           </div>
+
+          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-3 md:gap-x-12">
+            {facts.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="text-base text-orange-300">{label}</dt>
+                <dd className="text-lg text-white">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </motion.div>
       </div>
 

@@ -136,7 +136,7 @@ const ContactSection = () => {
                 <p className="font-inter text-sm text-muted-foreground mb-1 tracking-normal">Find me on</p>
                 <div className="flex gap-4">
                   <motion.a
-                    href="https://www.linkedin.com/in/shivaraj-n-kengannavar"
+                    href="https://www.linkedin.com/in/shivarajkengannavar"
                     target="_blank"
                     rel="noopener noreferrer"
                     whileHover={{ scale: 1.1, y: -3 }}
