@@ -54,8 +54,8 @@ const stories: Record<string, Story> = {
     problem: "Car parks are where your signal disappears, and exactly where you need to find your car.",
     hard: "Pointing at the car without needing a map. The app works out the direction from you to the car, then subtracts the way your phone is facing, so the arrow turns as you turn. It compares altitude too, to tell you if the car is on another level.",
     result:
-      "Everything is stored on the phone. It also keeps a photo of the spot, times your parking and alerts you within 50 metres of the car.",
-    code: "https://gitlab.com/shivarajnkengannavar/parkit/-/blob/main/src/presentation/components/ARPointer/ARPointer.tsx",
+      "Everything is stored on the phone. It also keeps a photo of the spot, reminds you before your paid time ends and alerts you within 50 metres of the car.",
+    code: "https://gitlab.com/shivarajnkengannavar/parkit/-/blob/main/src/presentation/screens/FindScreen.tsx",
   },
 };
 
