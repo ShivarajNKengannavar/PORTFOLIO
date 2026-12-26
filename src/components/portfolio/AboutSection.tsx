@@ -11,7 +11,7 @@ const AboutSection = () => {
     <section
       ref={sectionRef}
       id="about"
-      className="relative py-12 px-6 overflow-hidden bg-black" // Tight padding for a compact layout
+      className="relative pb-12 pt-28 px-6 overflow-hidden bg-black" // Tight padding for a compact layout
     >
       {/* Background Orbs - Reduced size and intensity for a cleaner feel */}
       <div className="absolute top-0 left-10 w-48 h-48 rounded-full bg-lavender/5 blur-3xl animate-pulse-glow" />

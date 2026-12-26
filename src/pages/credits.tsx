@@ -1,121 +1,204 @@
-'use client';
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { Pause, Play, X } from "lucide-react";
 
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import gsap from 'gsap';
+type Credit = [role: string, name: string];
 
-const CREDIT_ITEMS = [
-  { role: "CRAFTED BY", name: "SHIVARAJ N KENGANNAVAR" },
-  { role: "FRONTEND ARCHITECT", name: "React & Next.js" },
-  { role: "VISUAL EXPERIENCES", name: "Three.js & GSAP" },
-  { role: "BACKEND LOGIC", name: "Node.js & MongoDB" },
-  { role: "BLOCKCHAIN DEV", name: "Solidity & Web3" },
-  { role: "UI/UX DESIGN", name: "Figma & Creative CSS" },
-  { role: "DATABASE MANAGEMENT", name: "MongoDB & SQL" },
-  { role: "VERSION CONTROL", name: "Git & GitHub" },
-  { role: "THE JOURNEY", name: "Continuing to Build..." },
+const reel: { title: string; credits: Credit[] }[] = [
+  {
+    title: "Starring",
+    credits: [
+      ["The detective", "SIP Autopsy"],
+      ["The job hunter", "Lakshya"],
+      ["The gym manager", "Bajrang Fitness"],
+      ["The secret keeper", "StegoShield"],
+      ["The fire watcher", "PyroGuard AI"],
+      ["The navigator", "ParkIt"],
+    ],
+  },
+  {
+    title: "Behind the camera",
+    credits: [
+      ["Built with", "React and TypeScript"],
+      ["Movement", "Framer Motion and GSAP"],
+      ["Light and ribbons", "Three.js and WebGL"],
+      ["Wardrobe", "Tailwind CSS"],
+      ["Lettering", "Swear Display"],
+      ["Projection", "Vite and GitHub Pages"],
+    ],
+  },
+  {
+    title: "On location",
+    credits: [
+      ["Filmed in", "Bengaluru, Karnataka"],
+      ["Welcomes spoken in", "Ten languages"],
+      ["Honey supplied by", "The bees on the first page"],
+    ],
+  },
 ];
 
-const FAMOUS_LINES = [
-  { text: "ಜಯತು ಜಯತು ಕರ್ನಾಟಕ ಮಾತೆ", lang: "Kannada" },
-  { text: "ಸಂಕಲ್ಪವೊಂದಿದ್ದರೆ ಅಸಾಧ್ಯವಾದುದು ಯಾವುದೂ ಇಲ್ಲ", lang: "Kannada" },
-  { text: "ಬದುಕು ಬದಲಾಗಲು ಒಂದು ಕ್ಷಣ ಸಾಕು", lang: "Kannada" },
-  { text: "ನಿಮ್ಮ ಸಾಧನೆ ನಿಮಗಿಂತ ಹೆಚ್ಚಾಗಿ ಮಾತನಾಡಲಿ", lang: "Kannada" },
-  { text: "The only way to do great work is to love what you do.", lang: "English" },
-  { text: "Stay hungry, stay foolish.", lang: "English" },
-  { text: "Innovation distinguishes between a leader and a follower.", lang: "English" },
+const LINES = [
+  "ಜಯತು ಜಯತು ಕರ್ನಾಟಕ ಮಾತೆ",
+  "ಸಂಕಲ್ಪವೊಂದಿದ್ದರೆ ಅಸಾಧ್ಯವಾದುದು ಯಾವುದೂ ಇಲ್ಲ",
+  "ಬದುಕು ಬದಲಾಗಲು ಒಂದು ಕ್ಷಣ ಸಾಕು",
+  "ನಿಮ್ಮ ಸಾಧನೆ ನಿಮಗಿಂತ ಹೆಚ್ಚಾಗಿ ಮಾತನಾಡಲಿ",
+  "The only way to do great work is to love what you do.",
+  "Stay hungry, stay foolish.",
+  "Innovation distinguishes between a leader and a follower.",
 ];
+
+const RIBBONS = "https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js";
+/** How far the reel rolls each second, as a share of the screen height. */
+const SPEED = 0.11;
+
+const control =
+  "inline-flex h-12 items-center gap-2 rounded-full border border-white/30 bg-black/70 px-5 text-lg text-white transition-colors hover:border-white/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-orange-400";
 
 export default function CreditsPage() {
   const navigate = useNavigate();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const creditsWrapperRef = useRef<HTMLDivElement>(null);
-  const scrollTween = useRef<gsap.core.Tween | null>(null);
-  const [selectedLine, setSelectedLine] = useState<string | null>(null);
+  const reelRef = useRef<HTMLDivElement>(null);
+  const [rolling, setRolling] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  const [line, setLine] = useState(-1);
 
+  const leave = useCallback(() => navigate("/#contact"), [navigate]);
+
+  // The ribbons need a mouse and a large 3D library, so phones go without
   useEffect(() => {
-    // 1. Tubes Background Logic
-    if (!canvasRef.current) return;
-    const initTubes = async () => {
-      const script = document.createElement('script');
-      script.textContent = `
-        import TubesCursor from "https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js";
-        const app = TubesCursor(document.getElementById('canvas'), {
-          tubes: { colors: ['#ff2a2a', '#ff6a00', '#ffffff'], lights: { intensity: 90, colors: ['#ff2a2a', '#ff6a00', '#ffffff', '#ff9999'] } }
+    const canvas = canvasRef.current;
+    if (!canvas || !window.matchMedia("(min-width: 768px) and (pointer: fine)").matches) return;
+    let gone = false;
+    let ribbons: { dispose?: () => void } | undefined;
+    import(/* @vite-ignore */ RIBBONS)
+      .then(({ default: start }) => {
+        if (gone) return;
+        ribbons = start(canvas, {
+          tubes: {
+            colors: ["#ff2a2a", "#ff6a00", "#ffffff"],
+            lights: { intensity: 90, colors: ["#ff2a2a", "#ff6a00", "#ffffff", "#ff9999"] },
+          },
         });
-        window.tubesApp = app;
-      `;
-      script.type = 'module';
-      document.head.appendChild(script);
+      })
+      .catch(() => {
+        // Offline or blocked: the credits read fine without them
+      });
+    return () => {
+      gone = true;
+      ribbons?.dispose?.();
     };
-    initTubes();
-
-    // 2. Start Scrolling Animation immediately and ensure it loops continuously
-    setTimeout(() => {
-      scrollTween.current = gsap.fromTo(creditsWrapperRef.current, 
-        { y: '110vh' }, 
-        { y: '-120%', duration: 25, ease: 'none', repeat: -1, repeatDelay: 0 }
-      );
-    }, 100);
-
-    return () => (window as any).tubesApp?.dispose?.();
   }, []);
 
-  const handleLineTrigger = () => {
-    scrollTween.current?.pause();
-    const randomLine = FAMOUS_LINES[Math.floor(Math.random() * FAMOUS_LINES.length)].text;
-    setSelectedLine(randomLine);
+  // Roll by really scrolling, so a wheel, a finger or the keyboard can take over at any time
+  useEffect(() => {
+    const screen = reelRef.current;
+    if (!screen || !rolling) return;
+    let frame = 0;
+    let last = performance.now();
+    let at = screen.scrollTop;
+    let heldUntil = 0;
+    const hold = () => (heldUntil = performance.now() + 1200);
+    const roll = (now: number) => {
+      const seconds = Math.min(0.1, (now - last) / 1000);
+      last = now;
+      if (now < heldUntil) at = screen.scrollTop;
+      else {
+        at = Math.min(at + screen.clientHeight * SPEED * seconds, screen.scrollHeight - screen.clientHeight);
+        screen.scrollTop = at;
+      }
+      frame = requestAnimationFrame(roll);
+    };
+    frame = requestAnimationFrame(roll);
+    const events = ["wheel", "touchstart", "touchmove", "keydown"] as const;
+    events.forEach((name) => screen.addEventListener(name, hold, { passive: true }));
+    return () => {
+      cancelAnimationFrame(frame);
+      events.forEach((name) => screen.removeEventListener(name, hold));
+    };
+  }, [rolling]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && leave();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [leave]);
+
+  const replay = () => {
+    if (reelRef.current) reelRef.current.scrollTop = 0;
+    // Off and on again, so the reel picks up its new position
+    setRolling(false);
+    requestAnimationFrame(() => setRolling(true));
   };
 
   return (
-    <div className="fixed inset-0 z-[100] bg-[#0a0a0a] overflow-hidden font-sans">
-      <canvas ref={canvasRef} id="canvas" className="fixed inset-0 z-0 opacity-40" />
+    <main className="fixed inset-0 z-[100] overflow-hidden bg-[#0a0a0a] text-white">
+      <canvas ref={canvasRef} aria-hidden className="fixed inset-0 opacity-40" />
 
-      {/* 🎞️ SCROLLING CREDITS */}
-      <div className="absolute inset-0 z-20 flex flex-col items-center">
-        <div ref={creditsWrapperRef} className="flex flex-col items-center space-y-20 py-20">
-          {CREDIT_ITEMS.map((item, idx) => (
-            <div 
-              key={idx} 
-              onClick={handleLineTrigger}
-              className="group flex flex-col items-center transition-transform duration-500 hover:scale-110"
-            >
-              <span className="text-amber-500/60 text-[10px] tracking-[0.6em] mb-2 uppercase">{item.role}</span>
-              <span className="text-white font-display text-3xl font-light tracking-[0.2em] group-hover:text-amber-200 transition-colors">
-                {item.name}
-              </span>
-            </div>
-          ))}
-          <div className="text-white/20 pt-40 tracking-[1em] text-[10px]">THE END</div>
-        </div>
-      </div>
+      <div
+        ref={reelRef}
+        data-lenis-prevent
+        tabIndex={0}
+        aria-label="Credits"
+        className="absolute inset-0 overflow-y-auto overscroll-contain px-6 text-center [scrollbar-width:none] focus-visible:outline-none [&::-webkit-scrollbar]:hidden"
+      >
+        <header className="flex min-h-screen flex-col items-center justify-center">
+          <p className="text-2xl text-orange-300 md:text-3xl">A portfolio by</p>
+          <h1 className="mt-4 text-[clamp(3rem,10vw,8.5rem)] leading-[0.92] tracking-tight">
+            Shivaraj N <span className="block">Kengannavar</span>
+          </h1>
+        </header>
 
-      {/* 🎭 FAMOUS LINE OVERLAY */}
-      {selectedLine && (
-        <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-xl">
-          <div className="max-w-2xl text-center p-8">
-            <div className="w-12 h-[1px] bg-amber-500 mx-auto mb-8" />
-            <h2 className="text-white text-3xl md:text-5xl font-serif italic leading-relaxed mb-10 px-4">
-              "{selectedLine}"
-            </h2>
-            <div className="w-12 h-[1px] bg-amber-500 mx-auto mb-10" />
-            <button 
-              onClick={() => { setSelectedLine(null); scrollTween.current?.play(); }}
-              className="text-amber-500 text-[10px] tracking-[0.4em] uppercase hover:text-white transition-colors"
+        {reel.map(({ title, credits }) => (
+          <section key={title} className="mx-auto max-w-4xl pb-[24vh]">
+            <h2 className="mb-10 text-4xl text-orange-400 md:mb-14 md:text-6xl">{title}</h2>
+            <dl className="space-y-7 md:space-y-5">
+              {credits.map(([role, name]) => (
+                <div key={role} className="md:grid md:grid-cols-2 md:items-baseline md:gap-8">
+                  <dt className="text-xl text-orange-200 md:text-right md:text-2xl">{role}</dt>
+                  <dd className="text-3xl leading-tight md:text-left md:text-4xl">{name}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        ))}
+
+        <footer className="flex min-h-screen flex-col items-center justify-center pb-24">
+          <p className="max-w-3xl text-2xl leading-snug text-orange-200 md:text-4xl" aria-live="polite">
+            {line < 0 ? "No bees were harmed in the making of this site." : LINES[line]}
+          </p>
+          <p className="mt-10 text-[clamp(4rem,13vw,11rem)] leading-none tracking-tight">The End</p>
+          <div className="mt-12 flex flex-wrap justify-center gap-3">
+            <button type="button" onClick={() => setLine((now) => (now + 1) % LINES.length)} className={control}>
+              One more line
+            </button>
+            <button type="button" onClick={replay} className={control}>
+              Watch again
+            </button>
+            <button
+              type="button"
+              onClick={leave}
+              className={`${control} !border-orange-500 !bg-orange-500 !text-black hover:!bg-orange-400`}
             >
-              [ Return to Credits ]
+              Back to the site
             </button>
           </div>
-        </div>
-      )}
+        </footer>
+      </div>
 
-      {/* Back to Home Button */}
-      <button 
-        onClick={() => navigate('/')}
-        className="fixed bottom-10 right-10 z-[60] text-white/60 text-[10px] tracking-[0.3em] uppercase hover:text-white/80 transition-all duration-300 border border-white/20 px-4 py-2 rounded-full bg-white/5 backdrop-blur-sm hover:bg-white/10 hover:border-white/30"
-      >
-        Close & Exit
-      </button>
-    </div>
+      {/* Film edges: names fade in at the bottom and out at the top */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#0a0a0a] to-transparent" />
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0a0a0a] to-transparent" />
+
+      <div className="absolute right-5 top-5 flex gap-2">
+        <button type="button" onClick={() => setRolling(!rolling)} className={control}>
+          {rolling ? <Pause size={18} aria-hidden /> : <Play size={18} aria-hidden />}
+          {rolling ? "Pause" : "Play"}
+        </button>
+        <button type="button" onClick={leave} className={control}>
+          <X size={18} aria-hidden /> Close
+        </button>
+      </div>
+    </main>
   );
 }

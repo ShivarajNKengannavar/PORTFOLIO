@@ -609,6 +609,9 @@ body {
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
+    /* Swear Display leans outside its box; without this the last letter is cut off */
+    padding: 0.15em 0.16em 0.2em 0.08em;
+    margin: 0 -0.16em 0 -0.08em;
   }
 
   /* Iridescent Button - Rust Orange */
