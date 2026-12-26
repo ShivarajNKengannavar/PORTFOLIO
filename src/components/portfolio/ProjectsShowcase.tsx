@@ -9,6 +9,7 @@ import {
 } from "framer-motion";
 import { Github, Gitlab } from "lucide-react";
 import { useRef, useState, type ComponentType } from "react";
+import BajrangFitness from "./exhibits/BajrangFitness";
 import Lakshya from "./exhibits/Lakshya";
 import ParkIt from "./exhibits/ParkIt";
 import PyroGuard from "./exhibits/PyroGuard";
@@ -28,6 +29,7 @@ interface Exhibit {
 const exhibits: Exhibit[] = [
   { title: "SIP Autopsy", Scene: SipAutopsy, color: "#ffcc00", light: true },
   { title: "Lakshya", Scene: Lakshya, color: "#002FA7" },
+  { title: "Bajrang Fitness", Scene: BajrangFitness, color: "#ff5a0a", light: true },
   { title: "StegoShield", Scene: StegoShield, color: "#1a0c48" },
   { title: "PyroGuard AI", Scene: PyroGuard, color: "#070506" },
   { title: "ParkIt", Scene: ParkIt, color: "#06231c" },
@@ -181,7 +183,7 @@ const ProjectsShowcase = () => {
             Featured <span className="aurora-text">Projects</span>
           </h2>
           <p className="mt-5 max-w-[26em] text-xl leading-snug text-white/85 md:text-2xl">
-            Five things I built. Go ahead, touch them.
+            Six things I built. Go ahead, touch them.
           </p>
         </div>
       </div>

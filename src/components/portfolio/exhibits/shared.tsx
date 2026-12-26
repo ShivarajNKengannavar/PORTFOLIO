@@ -64,7 +64,7 @@ export const useFrames = (draw: (time: number) => void, running: boolean) => {
 
 interface LinksProps {
   name: string;
-  code: string;
+  code?: string;
   demo?: string;
   /** Colours for the main and the quiet button. */
   main: string;
@@ -87,14 +87,16 @@ export const Links = ({ name, code, demo, main, quiet = "" }: LinksProps) => (
         Open it live <ArrowUpRight size={19} aria-hidden />
       </a>
     )}
-    <a
-      href={code}
-      target="_blank"
-      rel="noopener noreferrer"
-      aria-label={`View the code for ${name}`}
-      className={`${linkBase} ${demo ? quiet : main}`}
-    >
-      <Code2 size={19} aria-hidden /> View code
-    </a>
+    {code && (
+      <a
+        href={code}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`View the code for ${name}`}
+        className={`${linkBase} ${demo ? quiet : main}`}
+      >
+        <Code2 size={19} aria-hidden /> View code
+      </a>
+    )}
   </div>
 );
