@@ -4,15 +4,18 @@ import { add, back, blend, drawGround, during, inOut, mix, out, set } from './st
 /**
  * The opening film, as one function of time.
  * A car drives up the aisle and paints a P behind it, then parks inside it.
- * The line fills out into the mark, the ground turns green and the rest of the name parks beside it.
+ * It is night: you see only what the headlights reach. The line fills out into the mark, which lights up
+ * like a sign, and the rest of the name parks beside it.
  */
 export const FILM = {
   /** The whole story, in seconds. */
-  end: 5.5,
+  end: 6,
   /** Where the short version begins: the mark is finished and still on the asphalt. */
   shortStart: 2.95,
-  shortEnd: 4.5,
+  shortEnd: 4.7,
 };
+/** Moments that use an effect for the first time. The first drawing of each is slow. */
+const FIRSTS = [0.4, 2.55, 2.7, 2.9, 3.2, 3.8, 4.9];
 
 /** The line the car paints: up the stem, round the bowl and into the hole. */
 const ROUTE = 'M21.5 440V44A30.5 30.5 0 1 1 67.2 70.4C52 79 52 66 52 44';
@@ -22,6 +25,8 @@ const NAME = { mark: 1.09, scale: 0.8, x: -208, y: 40 };
 
 export interface Film {
   seek: (t: number) => void;
+  /** Draw each effect once, unseen, so nothing stutters later. Call it once a frame until it returns true. */
+  warm: () => boolean;
   /** Fit the drawing to the size of its box. */
   resize: () => void;
   /** Where the hole of the P is, in pixels from the corner of the box. The app opens out of it. */
@@ -37,23 +42,47 @@ export function createFilm(svg: SVGSVGElement, options: { motto?: boolean } = {}
   add(beam, 'stop', { offset: 0, 'stop-color': '#fff6d6', 'stop-opacity': 0.75 });
   add(beam, 'stop', { offset: 1, 'stop-color': '#fff6d6', 'stop-opacity': 0 });
 
-  const sky = add(svg, 'rect', { x: -2000, y: -2000, width: 4000, height: 4000, fill: COLOR.asphalt });
+  const fade = (tag: string, name: string, attrs: Record<string, string | number>, stops: [number, string, number][]) => {
+    const node = add(defs, tag, { id: `${id}-${name}`, ...attrs });
+    stops.forEach(([offset, color, opacity]) => add(node, 'stop', { offset, 'stop-color': color, 'stop-opacity': opacity }));
+    return node;
+  };
+  // Darkness with a pool of light in it. The pool moves with the car.
+  const pool = fade('radialGradient', 'pool', { gradientUnits: 'userSpaceOnUse', cx: 0, cy: 0, r: 1 },
+    [[0, '#060a08', 0], [0.35, '#060a08', 0.12], [0.7, '#060a08', 0.62], [1, '#060a08', 0.95]]);
+  fade('radialGradient', 'spill', {},
+    [[0, COLOR.green, 0.5], [0.3, COLOR.green, 0.24], [0.65, COLOR.green, 0.07], [1, COLOR.green, 0]]);
+  fade('linearGradient', 'paint', { gradientUnits: 'userSpaceOnUse', x1: 20, y1: 0, x2: 60, y2: 120 },
+    [[0, '#8dffc4', 1], [0.4, COLOR.green, 1], [1, '#0fa257', 1]]);
+  fade('linearGradient', 'metal', { x1: 0, y1: 0, x2: 1, y2: 0 },
+    [[0, '#aab8b1', 1], [0.22, '#ffffff', 1], [0.62, '#f1f5f1', 1], [1, '#93a29a', 1]]);
+  const sheen = fade('linearGradient', 'sheen', { gradientUnits: 'userSpaceOnUse', x1: 0, y1: 0, x2: 34, y2: 12 },
+    [[0, '#ffffff', 0], [0.5, '#ffffff', 0.85], [1, '#ffffff', 0]]);
+
+  add(svg, 'rect', { x: -2000, y: -2000, width: 4000, height: 4000, fill: COLOR.night });
   const world = add(svg, 'g');
   drawGround(add(world, 'g'));
+  add(world, 'rect', { x: -1500, y: -1500, width: 3000, height: 3000, fill: `url(#${id}-pool)` });
+  const halo = add(world, 'path', { d: ROUTE, fill: 'none', stroke: '#fff6d6', 'stroke-width': 9, opacity: 0.1 });
 
-  // The painted line, the flood of green and the mark
+  // The painted line, the green light on the ground and the mark
   const line = add(world, 'path', { d: ROUTE, fill: 'none', stroke: COLOR.paint, 'stroke-width': 3.2 }) as SVGPathElement;
   const length = line.getTotalLength();
-  const flood = add(svg, 'circle', { fill: COLOR.green });
+  const cover = add(svg, 'rect', { x: -2000, y: -2000, width: 4000, height: 4000, fill: COLOR.night });
+  const glow = add(svg, 'circle', { fill: `url(#${id}-spill)` });
   const ring = add(svg, 'circle', { fill: 'none', stroke: COLOR.green, 'stroke-width': 3 });
   const mark = add(svg, 'g');
   const fill = add(add(mark, 'g', { 'clip-path': `url(#${id}-mark)` }), 'path', { d: ROUTE, fill: 'none' });
-  const edge = add(mark, 'path', { d: MARK, fill: 'none', 'stroke-width': 4, 'stroke-linejoin': 'round' });
-  const hole = add(mark, 'circle', { cx: BAY.x, cy: BAY.y });
+  const solid = add(mark, 'path', {
+    d: MARK, fill: `url(#${id}-paint)`, stroke: `url(#${id}-paint)`, 'stroke-width': 4, 'stroke-linejoin': 'round' });
+  // A last glint of light that runs across the sign
+  const glint = add(mark, 'path', { d: MARK, fill: `url(#${id}-sheen)` });
+  const hole = add(mark, 'circle', { cx: BAY.x, cy: BAY.y, fill: COLOR.night });
   const car = add(mark, 'g');
   const beams = add(car, 'path', { d: 'M-8.5 -15L-20 -66H-1.5L-2.5 -15ZM8.5 -15L20 -66H1.5L2.5 -15Z', fill: `url(#${id}-beam)` });
-  const body = add(car, 'path', { d: CAR_BODY });
-  const glass = add(car, 'path', { d: CAR_GLASS });
+  add(car, 'path', { d: CAR_BODY, fill: '#000', opacity: 0.4, transform: 'translate(1.6 2.4) scale(1.06)' });
+  add(car, 'path', { d: CAR_BODY, fill: `url(#${id}-metal)` });
+  add(car, 'path', { d: CAR_GLASS, fill: '#121a17' });
   const brakes = add(car, 'path', {
     d: 'M-7.6 15.6H-3.4M3.4 15.6H7.6', stroke: '#ff4b3a', 'stroke-width': 2.4, 'stroke-linecap': 'round',
   });
@@ -64,7 +93,7 @@ export function createFilm(svg: SVGSVGElement, options: { motto?: boolean } = {}
   const letters = LETTERS.map((l) => {
     const at = x;
     x += l.w;
-    return { at, node: add(name, 'path', { d: l.d, fill: COLOR.ink }) };
+    return { at, node: add(name, 'path', { d: l.d, fill: COLOR.paint }) };
   });
   const lines = [...letters.map((l) => l.at), x].map((at) => ({
     at: at + 1,
@@ -72,7 +101,7 @@ export function createFilm(svg: SVGSVGElement, options: { motto?: boolean } = {}
   }));
   const motto = options.motto === false ? [] : ['Park.', 'Find.', 'Go.'].map((word, i) => {
     const node = add(svg, 'text', {
-      x: [-84, 4, 82][i], 'text-anchor': 'middle', fill: COLOR.ink, 'font-size': 30, 'font-weight': 800,
+      x: [-84, 4, 82][i], 'text-anchor': 'middle', fill: '#a9ecc6', 'font-size': 28, 'font-weight': 700,
     });
     node.textContent = word;
     return node;
@@ -109,35 +138,42 @@ export function createFilm(svg: SVGSVGElement, options: { motto?: boolean } = {}
     const centre = { x: mx + BAY.x * markScale, y: my + BAY.y * markScale };
     bayAt = { x: width / 2 + centre.x * scale, y: height / 2 + centre.y * scale };
 
+    // The headlights reach ahead of the car, then the lamps come on, and the ground goes dark as the sign lights
+    const lamps = out(during(t, 2.4, 3));
+    const reach = mix(1, 3.4, lamps);
+    set(pool, {
+      gradientTransform:
+        `translate(${p.x} ${p.y}) rotate(${angle}) translate(0 ${mix(-34, 0, lamps)}) scale(${62 * reach} ${92 * reach})`,
+    });
+    const ground = 1 - during(t, 3.02, 3.4);
+    set(world, { visibility: ground > 0 ? 'visible' : 'hidden' });
+    // A dark sheet over the ground is much cheaper to draw than a see-through ground
+    set(cover, { opacity: 1 - ground, visibility: ground > 0 && ground < 1 ? 'visible' : 'hidden' });
+
     // The thin line wipes itself up into the letter while the letter fills out
     const wipe = out(during(t, 2.5, 2.8)) * STEM;
-    set(line, {
+    const drawn = {
       'stroke-dasharray': `0 ${wipe} ${Math.max(0, s - 12 - wipe)} ${length}`,
       visibility: t < 2.85 ? 'visible' : 'hidden',
-    });
-    const dark = during(t, 3.0, 3.14);
-    const markColor = dark
-      ? blend(COLOR.green, COLOR.ink, dark)
-      : blend(COLOR.paint, COLOR.green, during(t, 2.45, 2.65));
-    const holeColor = blend(COLOR.asphalt, COLOR.green, during(t, 2.95, 3.0));
+    };
+    set(line, drawn);
+    set(halo, drawn);
+    const markColor = blend(COLOR.paint, COLOR.green, during(t, 2.45, 2.65));
     const filling = t > 2.45 ? 'visible' : 'hidden';
     set(fill, { 'stroke-width': mix(3.2, 90, out(during(t, 2.45, 2.9))), stroke: markColor, visibility: filling });
-    set(edge, { stroke: markColor, visibility: t > 2.86 ? 'visible' : 'hidden' });
-    set(hole, { r: BAY.r * Math.max(0, back(during(t, 2.45, 2.8))), fill: holeColor, visibility: filling });
+    set(solid, { opacity: during(t, 2.8, 2.92) });
+    set(hole, { r: BAY.r * Math.max(0, back(during(t, 2.45, 2.8))), visibility: filling });
 
     // The car, its lights, and two blinks as it locks
     set(car, { transform: `translate(${p.x} ${p.y}) rotate(${angle}) scale(${mix(0.86, 1, settle)})` });
-    set(body, { fill: blend('#ffffff', COLOR.ink, dark) });
-    set(glass, { fill: holeColor });
     const blink = (t > 2.6 && t < 2.68) || (t > 2.76 && t < 2.86);
     set(beams, { opacity: t < 2.4 ? 1 : blink ? 0.7 : 0 });
     set(brakes, { opacity: (t > 1.75 && t < 2.5) || blink ? 1 : 0 });
 
-    // Green floods out from the car
-    const wave = during(t, 2.95, 3.5);
-    set(flood, { cx: centre.x, cy: centre.y, r: (wave * wave * Math.hypot(width, height)) / scale });
-    set(sky, { fill: wave >= 1 ? COLOR.green : COLOR.asphalt });
-    set(world, { visibility: wave >= 1 ? 'hidden' : 'visible' });
+    // The sign lights up: one flicker, then its green light spreads over the ground
+    const lit = out(during(t, 2.86, 3.7));
+    const flicker = t > 2.94 && t < 3 ? 0.35 : 1;
+    set(glow, { cx: centre.x, cy: centre.y, r: 60 + lit * 330, opacity: lit * flicker * mix(1, 0.8, during(t, 3.8, 4.6)) });
     const pulse = during(t, 2.62, 3.1);
     set(ring, {
       cx: centre.x, cy: centre.y, r: 40 + out(pulse) * 170, opacity: pulse > 0 && pulse < 1 ? 1 - pulse : 0,
@@ -160,12 +196,28 @@ export function createFilm(svg: SVGSVGElement, options: { motto?: boolean } = {}
       const top = mix(mix(-50, -138, grow), bottom, leave);
       set(l.node, { d: `M${l.at} ${top}V${bottom}`, opacity: grow * (1 - leave) });
     });
+    const run = during(t, 4.55, 5.35);
+    set(sheen, { gradientTransform: `translate(${mix(-40, 110, inOut(run))} 0)` });
+    set(glint, { visibility: run > 0 && run < 1 ? 'visible' : 'hidden' });
     motto.forEach((node, i) => {
-      const shown = during(t, 4.35 + i * 0.22, 4.65 + i * 0.22);
+      const shown = during(t, 4.4 + i * 0.2, 4.8 + i * 0.2);
       set(node, { y: 104 + (1 - out(shown)) * 16, opacity: shown });
     });
   };
 
+  let warmed = 0, began = 0;
+  const warm = () => {
+    began = began || performance.now();
+    // Never keep anyone waiting in the dark for long
+    if (warmed >= FIRSTS.length || performance.now() - began > 600) {
+      svg.style.opacity = '';
+      return true;
+    }
+    svg.style.opacity = '0.01';
+    seek(FIRSTS[warmed++]);
+    return false;
+  };
+
   resize();
-  return { seek, resize, bay: () => bayAt };
+  return { seek, warm, resize, bay: () => bayAt };
 }

@@ -35,7 +35,7 @@ const exhibits: Exhibit[] = [
   { title: "Bajrang Fitness", Scene: BajrangFitness, color: "#0d0502", panel: "#8a2c04" },
   { title: "StegoShield", Scene: StegoShield, color: "#08041a", panel: "#2c1470" },
   { title: "PyroGuard AI", Scene: PyroGuard, color: "#070506", panel: "#5c1a06" },
-  { title: "ParkIt", Scene: ParkIt, color: "#161d1a" },
+  { title: "ParkIt", Scene: ParkIt, color: "#0d1411" },
 ];
 
 /** Scroll distance per exhibit, in viewport heights. */
