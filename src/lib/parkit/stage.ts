@@ -26,9 +26,10 @@ export const add = (parent: Element, tag: string, attrs: Attrs = {}) => {
 
 /** Placed by fixed rules, so the ground is the same every time. */
 export function drawGround(ground: Element) {
+  add(ground, 'rect', { x: -1500, y: -1500, width: 3000, height: 3000, fill: '#29322e' });
   for (let i = 0; i < 170; i++) {
     const x = ((i * 73.7) % 420) - 160, y = ((i * 131.3) % 720) - 180;
-    add(ground, 'circle', { cx: x, cy: y, r: 0.35 + (i % 4) * 0.18, fill: i % 3 ? '#323c38' : '#1a201e' });
+    add(ground, 'circle', { cx: x, cy: y, r: 0.35 + (i % 4) * 0.18, fill: i % 3 ? '#3d4843' : '#151b19' });
   }
   const paints = ['#8fa39a', '#5d6f67', '#c3cec7', '#46554e'];
   for (let row = 0; row < 11; row++) {
@@ -38,6 +39,7 @@ export function drawGround(ground: Element) {
       if ((row * 2 + side) % 3 === 0 || row === 10) return;
       const at = `translate(${(a + b) / 2 + (side ? 2 : -2)} ${y + 15}) rotate(${side ? 90 : -90}) scale(1.05)`;
       const parked = add(ground, 'g', { transform: at });
+      add(parked, 'path', { d: CAR_BODY, fill: '#000', opacity: 0.45, transform: 'translate(2 2) scale(1.08)' });
       add(parked, 'path', { d: CAR_BODY, fill: paints[(row + side) % 4] });
       add(parked, 'path', { d: CAR_GLASS, fill: '#1a201e' });
     });

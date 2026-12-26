@@ -36,6 +36,10 @@ const ParkItLaunch = ({ active, onDone }: { active: boolean; onDone: () => void 
       const passed = Math.max(0, Math.min(0.05, (now - last) / 1000));
       last = now;
       const box = boxRef.current;
+      if (clock.current === 0 && film.current && !film.current.warm()) {
+        frame = requestAnimationFrame(step);
+        return;
+      }
       if (exit.current < 0) {
         clock.current += passed * SPEED;
         film.current?.seek(clock.current);
@@ -63,12 +67,12 @@ const ParkItLaunch = ({ active, onDone }: { active: boolean; onDone: () => void 
   }, []);
 
   return (
-    <div ref={boxRef} className="absolute inset-0 z-10">
+    <div ref={boxRef} className="absolute inset-0 z-10 bg-[#0d1411]">
       <svg ref={svgRef} aria-hidden className="block h-full w-full" />
       <button
         type="button"
         onClick={skip}
-        className="absolute bottom-[72px] right-6 h-12 rounded-full bg-[#0b1f17] px-5 text-lg text-[#f4f7f0] md:right-[4vw]"
+        className="absolute bottom-[72px] right-6 h-12 rounded-full border border-white/20 bg-white/10 px-5 text-lg text-[#f4f7f0] transition-colors hover:bg-white/20 md:right-[4vw]"
       >
         Skip
       </button>

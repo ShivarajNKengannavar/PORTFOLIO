@@ -9,7 +9,7 @@ export const CAR_BODY =
 export const CAR_GLASS =
   'M-6.6 -5.4Q0 -10 6.6 -5.4L5 -.8Q0 -3 -5 -.8ZM-5.6 10Q0 12.6 5.6 10L4.4 6.6Q0 8 -4.4 6.6Z';
 
-export const COLOR = { asphalt: '#232b28', green: '#2be07f', ink: '#0b1f17', paint: '#f4f7f0' };
+export const COLOR = { asphalt: '#232b28', night: '#0d1411', green: '#2be07f', ink: '#0b1f17', paint: '#f4f7f0' };
 
 /** The rest of the name as shapes, so nothing waits for a font. Capitals are 100 high, on a baseline at 0. */
 export const LETTERS = [
