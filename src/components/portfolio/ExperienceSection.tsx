@@ -33,7 +33,7 @@ const milestones: Milestone[] = [
   {
     title: "Full Stack Intern",
     org: "SHLR TECHNOSOFT Priv Ltd",
-    period: "Feb – May 2026",
+    period: "Mar – May 2026",
     desc: "One is live with real users. The other three are scheduled for launch.",
     fact: "4",
     factLabel: "SaaS apps engineered",
