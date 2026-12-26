@@ -1,5 +1,5 @@
 import { asset } from "@/lib/asset";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { HEX, useMedia } from "./exhibits/shared";
 
@@ -198,28 +198,26 @@ const SkillsSection = () => {
         <div className="mt-8 lg:mt-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-8">
           {/* What the lit cell is, and where it was used */}
           <div className="sticky top-16 z-10 -mx-6 h-44 bg-black px-6 pt-4 md:static md:mx-0 md:h-52 md:px-0 lg:h-72 lg:pt-0">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={picked.name}
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -16 }}
-                transition={{ duration: 0.18 }}
-              >
-                <p className="text-lg text-orange-300 md:text-xl">{picked.group}</p>
-                <p className="mt-1 whitespace-nowrap text-[clamp(2.5rem,5vw,4rem)] leading-none tracking-tight">
-                  {picked.name}
+            {/* No exit animation: waiting for one can leave the wrong name up when cells change quickly */}
+            <motion.div
+              key={picked.name}
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.22 }}
+            >
+              <p className="text-lg text-orange-300 md:text-xl">{picked.group}</p>
+              <p className="mt-1 whitespace-nowrap text-[clamp(2.5rem,5vw,4rem)] leading-none tracking-tight">
+                {picked.name}
+              </p>
+              {picked.used ? (
+                <p className="mt-3 max-w-md text-xl leading-snug text-white/85 md:mt-5 md:text-2xl">
+                  <span className="text-orange-300">Used in </span>
+                  {picked.used.join(", ")}
                 </p>
-                {picked.used ? (
-                  <p className="mt-3 max-w-md text-xl leading-snug text-white/85 md:mt-5 md:text-2xl">
-                    <span className="text-orange-300">Used in </span>
-                    {picked.used.join(", ")}
-                  </p>
-                ) : (
-                  <p className="mt-3 text-xl text-white/85 md:mt-5 md:text-2xl">Also in my toolkit</p>
-                )}
-              </motion.div>
-            </AnimatePresence>
+              ) : (
+                <p className="mt-3 text-xl text-white/85 md:mt-5 md:text-2xl">Also in my toolkit</p>
+              )}
+            </motion.div>
           </div>
 
           <div
